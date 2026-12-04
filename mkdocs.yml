@@ -1,5 +1,6 @@
 site_name: Base12
 site_description: A formal reformulation of elementary arithmetic in the base-12 (duodecimal) positional numeral system.
+site_author: GodJeam (Giulio Mapelli)
 site_url: https://godjeam.github.io/Base12/
 repo_name: GodJeam/Base12
 repo_url: https://github.com/GodJeam/Base12
@@ -42,6 +43,7 @@ markdown_extensions:
       permalink: true
 
 extra_css:
+  - https://fonts.googleapis.com/css2?family=STIX+Two+Text&text=%E2%86%8A%E2%86%8B&display=swap
   - stylesheets/extra.css
 
 extra_javascript:

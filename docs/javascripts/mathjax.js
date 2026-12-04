@@ -6,8 +6,8 @@ window.MathJax = {
     processEnvironments: true,
     macros: {
       radix: "12",
-      dek: "\\mathrm{A}",
-      el: "\\mathrm{B}",
+      dek: "\\text{↊}",
+      el: "\\text{↋}",
       radixsep: ";",
       bTwelve: ["(#1)_{12}", 1],
       bTen: ["(#1)_{10}", 1],
@@ -17,6 +17,9 @@ window.MathJax = {
       val: "\\operatorname{val}",
       ord: "\\operatorname{ord}"
     }
+  },
+  chtml: {
+    unknownFamily: "'STIX Two Text', serif"
   },
   options: {
     ignoreHtmlClass: ".*|",
