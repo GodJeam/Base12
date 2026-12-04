@@ -29,8 +29,24 @@ Every result in this repository is intended to be paired with automated checks:
         all numerical tables placed in \texttt{tex/generated/}.
 \end{itemize}
 
-\begin{remark*}
-Surface notational choices (such as glyphs for ten and eleven and the radix
-separator) are controlled centrally via macros in \texttt{tex/preamble.tex} and
-remain provisional until \texttt{CONVENTIONS.md} is finalized.
-\end{remark*}
+\section*{Notation}
+This treatise follows the conventions documented in \texttt{CONVENTIONS.md}:
+\begin{itemize}
+  \item \textbf{Digits:} standard Arabic numerals \(0, 1, \dots, 9\) together
+        with the Pitman duodecimal glyphs \(\dek\) (for ten) and \(\el\)
+        (for eleven).
+  \item \textbf{Metalanguage and subscripts:} abstract mathematical expressions,
+        indices, and structural labels use standard conventions
+        (e.g., \(\Z/12\Z\), \(12 = 2^2 \cdot 3\)). Explicit base-12 positional
+        numerals are written \(\bTwelve{\dots}\), and base-10 comparisons are
+        written \(\bTen{\dots}\) (for instance, \(\bTen{275} = \bTwelve{1\dek\el}\)).
+  \item \textbf{Radix separator:} positional expansions of rational numbers use
+        the semicolon \(\radixsep\) (Humphrey point) and an overline for
+        repeating blocks (e.g., \(\frac{1}{3} = \bTwelve{0\radixsep 4}\) and
+        \(\frac{1}{5} = \bTwelve{0\radixsep\overline{2497}}\)), while fractions
+        themselves remain standard rational expressions \(p/q \in \Q\).
+  \item \textbf{Digit ordering:} written numerals follow most-significant-first
+        (MSF) order, whereas formal digit sequences follow least-significant-first
+        (LSF) order so that index \(i\) matches \(12^i\), aligning directly with
+        Lean~4 and Mathlib (\texttt{Nat.digits 12}).
+\end{itemize}

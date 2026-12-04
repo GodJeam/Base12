@@ -7,17 +7,22 @@
 \label{def:digit12}
 A \emph{base-12 digit} is an element of the finite set
 \(D_{12} = \{0, 1, \dots, 11\} \subset \N\).
+In written positional numerals, the digits \(10\) and \(11\) are denoted by the
+Pitman glyphs \(\dek\) and \(\el\), respectively.
 \leanref{Base12.Digit}
 \end{definition}
 
 \begin{definition}[Positional Evaluation]
 \label{def:eval12}
 Given a finite sequence of base-12 digits \(L = (d_0, d_1, \dots, d_{k-1})\)
-ordered from least significant to most significant, its \emph{base-12 value} is
+ordered from least significant to most significant (LSF), its \emph{base-12 value} is
 \[
   \val_{12}(L) \coloneqq \sum_{i=0}^{k-1} d_i \cdot 12^i \in \N,
 \]
-with the empty sequence evaluating to \(0\).
+with the empty sequence \( () \) evaluating to \(0\). Writing
+\(r \mathbin{::} L'\) for the sequence obtained by prepending a digit \(r\) to
+\(L'\), positional evaluation satisfies the recurrence
+\(\val_{12}(r \mathbin{::} L') = r + 12\,\val_{12}(L')\).
 \leanref{Base12.ofDigits}
 \end{definition}
 
@@ -29,11 +34,12 @@ Every natural number \(n \in \N\) admits a finite sequence of base-12 digits
 \end{theorem}
 
 \begin{proof}
-This follows by strong induction on \(n\) via Euclidean division by \(12\).
+We proceed by strong induction on \(n\) via Euclidean division by \(12\).
 If \(n = 0\), the empty sequence satisfies \(\val_{12}(()) = 0\). If \(n > 0\),
-write \(n = 12q + r\) with \(0 \le r < 12\) and \(q < n\); by the induction
+write \(n = 12q + r\) with \(0 \le r < 12\) and \(q < n\). By the induction
 hypothesis, \(q = \val_{12}(L')\) for some digit sequence \(L'\), whence
-\(L = (r, L')\) satisfies \(\val_{12}(L) = r + 12\,\val_{12}(L') = n\).
+\(L = r \mathbin{::} L'\) satisfies
+\(\val_{12}(L) = r + 12\,\val_{12}(L') = 12q + r = n\).
 \end{proof}
 
 \begin{theorem}[Uniqueness of Canonical Base-12 Representation]
@@ -46,10 +52,23 @@ that, whenever \(L\) is nonempty, its most significant digit satisfies
 
 \begin{proof}
 We proceed by structural induction on \(L\). If \(L = ()\), then
-\(\val_{12}(()) = 0\) and \(\mathrm{digits}_{12}(0) = ()\). If \(L = (d_0, L')\)
-with \(0 \le d_0 < 12\), then \(\val_{12}(L) = d_0 + 12\,\val_{12}(L')\) is
-nonzero (since either \(L'\) is empty and \(d_0 \neq 0\), or \(L'\) is nonempty
-and has a nonzero last digit), so Euclidean division by \(12\) recovers
-remainder \(d_0\) and quotient \(\val_{12}(L')\). Applying the induction
-hypothesis to \(L'\) yields \(\mathrm{digits}_{12}(\val_{12}(L)) = (d_0, L') = L\).
+\(\val_{12}(()) = 0\) and \(\mathrm{digits}_{12}(0) = ()\). If
+\(L = d_0 \mathbin{::} L'\) with \(0 \le d_0 < 12\), then
+\(\val_{12}(L) = d_0 + 12\,\val_{12}(L')\) is nonzero (since either \(L'\) is
+empty and \(d_0 \neq 0\), or \(L'\) is nonempty and has a nonzero last digit),
+so Euclidean division by \(12\) uniquely recovers remainder \(d_0\) and quotient
+\(\val_{12}(L')\). Applying the induction hypothesis to \(L'\) yields
+\(\mathrm{digits}_{12}(\val_{12}(L)) = d_0 \mathbin{::} L' = L\).
 \end{proof}
+
+\begin{example}
+Consider the natural numbers \(\bTen{149}\) and \(\bTen{275}\):
+\begin{itemize}
+  \item \(\bTen{149} = 5 \cdot 12^0 + 0 \cdot 12^1 + 1 \cdot 12^2\), whose LSF
+        digit sequence is \((5, 0, 1)\) and whose written positional numeral
+        (MSF) is \(\bTwelve{105}\).
+  \item \(\bTen{275} = 11 \cdot 12^0 + 10 \cdot 12^1 + 1 \cdot 12^2\), whose LSF
+        digit sequence is \((11, 10, 1)\) and whose written positional numeral
+        (MSF) is \(\bTwelve{1\dek\el}\).
+\end{itemize}
+\end{example}

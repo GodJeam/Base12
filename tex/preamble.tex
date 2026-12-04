@@ -4,7 +4,9 @@
 \usepackage[T1]{fontenc}
 \usepackage[margin=2.8cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{enumitem}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage[
@@ -16,13 +18,12 @@
 \usepackage[nameinlink,noabbrev]{cleveref}
 
 % ------------------------------------------------------------------------------
-% Provisional Base-12 Notational Macros (see CONVENTIONS.md)
-% Update these macros once notational conventions are finalized.
+% Base-12 Notational Macros (see CONVENTIONS.md)
 % ------------------------------------------------------------------------------
 \newcommand{\radix}{12}
-\newcommand{\dek}{\mathrm{A}}       % Provisional glyph for ten (10_10)
-\newcommand{\el}{\mathrm{B}}        % Provisional glyph for eleven (11_10)
-\newcommand{\radixsep}{;}           % Provisional radix separator
+\newcommand{\dek}{\textnormal{\rotatebox[origin=c]{180}{2}}} % Pitman ten (U+218A)
+\newcommand{\el}{\textnormal{\rotatebox[origin=c]{180}{3}}}  % Pitman eleven (U+218B)
+\newcommand{\radixsep}{;}                              % Humphrey point
 \newcommand{\bTwelve}[1]{(#1)_{12}}
 \newcommand{\bTen}[1]{(#1)_{10}}
 
@@ -35,9 +36,12 @@
 \DeclareMathOperator{\val}{val}
 \DeclareMathOperator{\ord}{ord}
 
+% Prevent orphaned lead-in lines before lists
+\setlist{beginpenalty=10000}
+
 % Reference tag linking a theorem to its Lean 4 formalization
 \newcommand{\leanref}[1]{%
-  \par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Lean 4:}\,\texttt{#1}}%
+  \par\smallskip\noindent{\normalfont\footnotesize\color{black!60}\textbf{Lean 4:}\,\texttt{#1}}%
 }
 
 % ------------------------------------------------------------------------------
