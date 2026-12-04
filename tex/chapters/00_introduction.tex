@@ -1,0 +1,36 @@
+\clearpage
+\phantomsection
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+
+This treatise provides a formal reformulation of the definitions, rules, and
+theorems of elementary arithmetic in the base-\(\radix\) (duodecimal) positional
+numeral system.
+
+Throughout the work, we separate two classes of results:
+\begin{enumerate}
+  \item \textbf{Base-invariant results}, whose validity depends solely on the
+        algebraic structure of \(\N\), \(\Z\), and \(\Q\) (such as ring axioms,
+        Euclidean division, greatest common divisors, and unique prime
+        factorization).
+  \item \textbf{Representation-dependent results}, which directly reflect the
+        prime factorization \(\radix = 2^2 \cdot 3\) (such as divisibility
+        criteria, modular residue classes, terminating versus periodic rational
+        expansions, and positional algorithms).
+\end{enumerate}
+
+\section*{Verification Methodology}
+Every result in this repository is intended to be paired with automated checks:
+\begin{itemize}
+  \item \textbf{Formal proofs} in Lean~4 (\texttt{formal/}), providing
+        machine-checked verification of general theorems.
+  \item \textbf{Computational verification} in Python (\texttt{src/base12/} and
+        \texttt{tests/}), checking exact arithmetic, algorithms, and generating
+        all numerical tables placed in \texttt{tex/generated/}.
+\end{itemize}
+
+\begin{remark*}
+Surface notational choices (such as glyphs for ten and eleven and the radix
+separator) are controlled centrally via macros in \texttt{tex/preamble.tex} and
+remain provisional until \texttt{CONVENTIONS.md} is finalized.
+\end{remark*}

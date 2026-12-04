@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: pytest -v
+
+  latex-and-docs:
+    name: LaTeX PDF & MkDocs Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compile LaTeX treatise
+        uses: xu-cheng/latex-action@v4
+        with:
+          working_directory: tex
+          root_file: main.tex
+          args: -pdf -interaction=nonstopmode -halt-on-error
+      - name: Stage treatise PDF for docs
+        run: cp tex/main.pdf docs/pdf/base12.pdf
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[docs]"
+      - run: mkdocs build --strict
+      - name: Upload treatise PDF artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: base12-treatise-pdf
+          path: tex/main.pdf
+
+  lean:
+    name: Lean 4 Formal Proofs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal
+          use-mathlib-cache: true

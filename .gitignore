@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# LaTeX build artifacts
+tex/*.aux
+tex/*.bbl
+tex/*.blg
+tex/*.fdb_latexmk
+tex/*.fls
+tex/*.log
+tex/*.out
+tex/*.pdf
+tex/*.synctex.gz
+tex/*.toc
+tex/build/
+
+# Lean 4 / Lake
+formal/.lake/
+
+# MkDocs build output
+site/
+docs/pdf/*.pdf
+
+# OS / Editors
+.DS_Store
+*.swp

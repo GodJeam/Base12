@@ -1,0 +1,16 @@
+# Verification & Lean 4 Roadmap
+
+Every claim in the treatise is designed to be checked at two complementary levels:
+
+1. **Computational verification (Python + `pytest`):** exact integer and rational base-12 arithmetic, numerical examples, and automated generation of LaTeX tables in `tex/generated/`.
+2. **Formal verification (Lean 4 + Mathlib):** machine-checked proofs guaranteeing universal validity across all $\mathbb{N}$, $\mathbb{Z}$, and $\mathbb{Q}$.
+
+## Lean 4 Formalization Plan
+
+| Phase | Topic | Key Theorems | Status |
+| :--- | :--- | :--- | :--- |
+| **Phase 1** | Positional Representation | Digit bounds (`Fin 12`), existence & uniqueness (`ofDigits_digits`, `digits_ofDigits`), shifts by $12^k$ | In progress (`Base12.Basic`) |
+| **Phase 2** | Congruences & Divisibility | Rules for divisors of $12$ and $12^2$; $b - 1 = 11$ (casting out elevens); $b + 1 = 13$; rules for $5$ and $7$ | Planned |
+| **Phase 3** | Primes & Residues mod $12$ | Last digits of primes $p > 3$ ($\in \{1, 5, 7, 11\}$); quadratic residues mod $12$ ($\in \{0, 1, 4, 9\}$) | Planned |
+| **Phase 4** | Rationals & Expansions | Terminating iff denominator prime factors $\subseteq \{2, 3\}$; preperiod/period structure; generating fractions | Planned |
+| **Phase 5** | Positional Algorithms | Correctness of digit-list addition, subtraction, and multiplication with carry | Planned |

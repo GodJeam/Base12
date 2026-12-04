@@ -1,0 +1,25 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+\input{preamble}
+
+\title{%
+  \textbf{Elementary Arithmetic in Base 12}\\[0.5em]
+  \large A Formal and Mechanically Verified Treatise%
+}
+\author{Base12 Project}
+\date{\today}
+
+\begin{document}
+
+\pagenumbering{Alph}
+\maketitle
+\pagenumbering{roman}
+\tableofcontents
+
+\input{chapters/00_introduction}
+
+\clearpage
+\pagenumbering{arabic}
+\input{chapters/01_positional_representation}
+
+\end{document}

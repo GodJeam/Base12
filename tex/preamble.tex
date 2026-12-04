@@ -1,0 +1,58 @@
+% ==============================================================================
+% Preamble for the Base12 Formal Treatise
+% ==============================================================================
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.8cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% ------------------------------------------------------------------------------
+% Provisional Base-12 Notational Macros (see CONVENTIONS.md)
+% Update these macros once notational conventions are finalized.
+% ------------------------------------------------------------------------------
+\newcommand{\radix}{12}
+\newcommand{\dek}{\mathrm{A}}       % Provisional glyph for ten (10_10)
+\newcommand{\el}{\mathrm{B}}        % Provisional glyph for eleven (11_10)
+\newcommand{\radixsep}{;}           % Provisional radix separator
+\newcommand{\bTwelve}[1]{(#1)_{12}}
+\newcommand{\bTen}[1]{(#1)_{10}}
+
+% ------------------------------------------------------------------------------
+% Standard Mathematical Sets & Operators
+% ------------------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\val}{val}
+\DeclareMathOperator{\ord}{ord}
+
+% Reference tag linking a theorem to its Lean 4 formalization
+\newcommand{\leanref}[1]{%
+  \par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Lean 4:}\,\texttt{#1}}%
+}
+
+% ------------------------------------------------------------------------------
+% Theorem Environments (shared chapter-scoped numbering)
+% ------------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
