@@ -8,14 +8,16 @@ dist/
 build/
 
 # LaTeX build artifacts
-tex/*.aux
+tex/**/*.aux
 tex/*.bbl
+tex/*.bcf
 tex/*.blg
 tex/*.fdb_latexmk
 tex/*.fls
 tex/*.log
 tex/*.out
 tex/*.pdf
+tex/*.run.xml
 tex/*.synctex.gz
 tex/*.toc
 tex/build/
@@ -27,6 +29,16 @@ formal/.lake/
 site/
 docs/pdf/*.pdf
 
-# OS / Editors
-.DS_Store
+# Editors & IDEs
+.vscode/
+.idea/
 *.swp
+*.swo
+*.swn
+*~
+\#*#
+.#*
+
+# OS
+.DS_Store
+Thumbs.db
