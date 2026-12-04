@@ -1,7 +1,7 @@
 """Core exact base-12 positional representation and rational expansion utilities.
 
 Digit arithmetic operates on integers in ``range(12)`` so that mathematical logic
-is completely decoupled from surface notational conventions (see ``CONVENTIONS.md``).
+is decoupled from surface notational conventions (see ``CONVENTIONS.md``).
 """
 
 from __future__ import annotations
@@ -42,10 +42,31 @@ class DigitAlphabet:
             raise ValueError(f"Invalid base-12 digit symbol: {ch!r}") from exc
 
 
-# Provisional placeholder alphabet until CONVENTIONS.md is finalized.
-DEFAULT_ALPHABET = DigitAlphabet(
+PITMAN_ALPHABET = DigitAlphabet(
+    digits=("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "↊", "↋"),
+    radix_point=";",
+)
+
+ASCII_ALPHABET = DigitAlphabet(
     digits=("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B"),
     radix_point=";",
+)
+
+DEFAULT_ALPHABET = PITMAN_ALPHABET
+
+_LATEX_DIGITS: tuple[str, ...] = (
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    r"\dek",
+    r"\el",
 )
 
 
@@ -184,3 +205,28 @@ def rational_from_expansion(exp: RationalExpansion) -> Fraction:
         value += Fraction(from_digits_msf(exp.repeating), (RADIX**k) * (RADIX**p - 1))
 
     return -value if exp.sign < 0 else value
+
+
+def _digits_to_latex(digits: Iterable[int]) -> str:
+    return "".join(_LATEX_DIGITS[d] for d in _validate_digits(digits))
+
+
+def format_latex_int(n: int) -> str:
+    """Format an integer using the treatise LaTeX macros (e.g. ``\\bTwelve{1\\dek\\el}``)."""
+    sign = "-" if n < 0 else ""
+    body = _digits_to_latex(to_digits_msf(abs(n)))
+    return f"{sign}\\bTwelve{{{body}}}"
+
+
+def format_latex_rational(q: Fraction) -> str:
+    """Format a rational number using the treatise LaTeX macros."""
+    exp = expand_rational(q)
+    sign = "-" if exp.sign < 0 else ""
+    int_str = _digits_to_latex(exp.integer_digits)
+    if not exp.non_repeating and not exp.repeating:
+        return f"{sign}\\bTwelve{{{int_str}}}"
+
+    nr_str = _digits_to_latex(exp.non_repeating)
+    rep_str = f"\\overline{{{_digits_to_latex(exp.repeating)}}}" if exp.repeating else ""
+    sep = r"\radixsep " if nr_str and not nr_str.startswith("\\") else r"\radixsep"
+    return f"{sign}\\bTwelve{{{int_str}{sep}{nr_str}{rep_str}}}"

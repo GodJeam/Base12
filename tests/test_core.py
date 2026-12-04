@@ -4,9 +4,12 @@ from fractions import Fraction
 import pytest
 
 from base12 import (
-    DigitAlphabet,
+    ASCII_ALPHABET,
+    PITMAN_ALPHABET,
     expand_rational,
     format_int,
+    format_latex_int,
+    format_latex_rational,
     from_digits_lsf,
     from_digits_msf,
     parse_int,
@@ -34,23 +37,31 @@ def test_msf_digits_roundtrip_and_zero() -> None:
         assert from_digits_msf(to_digits_msf(n)) == n
 
 
-def test_format_and_parse_default_and_custom_alphabet() -> None:
-    assert format_int(0) == "0"
-    assert format_int(10) == "A"
-    assert format_int(11) == "B"
-    assert format_int(12) == "10"
-    assert format_int(-144) == "-100"
+def test_chapter1_examples() -> None:
+    assert to_digits_lsf(149) == (5, 0, 1)
+    assert format_int(149) == "105"
+    assert format_latex_int(149) == r"\bTwelve{105}"
 
-    pitman = DigitAlphabet(
-        digits=("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "↊", "↋"),
-        radix_point=";",
-    )
-    assert format_int(143, pitman) == "↋↋"
-    assert parse_int("-↊↋", pitman) == -(10 * 12 + 11)
+    assert to_digits_lsf(275) == (11, 10, 1)
+    assert format_int(275) == "1↊↋"
+    assert format_latex_int(275) == r"\bTwelve{1\dek\el}"
+
+
+def test_format_and_parse_pitman_and_ascii() -> None:
+    assert format_int(0) == "0"
+    assert format_int(10) == "↊"
+    assert format_int(11) == "↋"
+    assert format_int(12) == "10"
+    assert format_int(143) == "↋↋"
+    assert format_int(-144) == "-100"
+    assert parse_int("-↊↋") == -(10 * 12 + 11)
+
+    assert format_int(10, ASCII_ALPHABET) == "A"
+    assert format_int(11, ASCII_ALPHABET) == "B"
 
     for n in range(-200, 201):
-        assert parse_int(format_int(n)) == n
-        assert parse_int(format_int(n, pitman), pitman) == n
+        assert parse_int(format_int(n, PITMAN_ALPHABET), PITMAN_ALPHABET) == n
+        assert parse_int(format_int(n, ASCII_ALPHABET), ASCII_ALPHABET) == n
 
 
 @pytest.mark.parametrize(
@@ -80,6 +91,17 @@ def test_known_unit_fraction_expansions(
     assert exp.repeating == expected_rep
     assert exp.is_terminating == (len(expected_rep) == 0)
     assert rational_from_expansion(exp) == q
+
+
+def test_format_latex_helpers() -> None:
+    assert format_latex_int(0) == r"\bTwelve{0}"
+    assert format_latex_int(-275) == r"-\bTwelve{1\dek\el}"
+    assert format_latex_rational(Fraction(275, 1)) == r"\bTwelve{1\dek\el}"
+    assert format_latex_rational(Fraction(1, 3)) == r"\bTwelve{0\radixsep 4}"
+    assert format_latex_rational(Fraction(-1, 8)) == r"-\bTwelve{0\radixsep 16}"
+    assert format_latex_rational(Fraction(1, 5)) == r"\bTwelve{0\radixsep\overline{2497}}"
+    assert format_latex_rational(Fraction(1, 10)) == r"\bTwelve{0\radixsep 1\overline{2497}}"
+    assert format_latex_rational(Fraction(1, 7)) == r"\bTwelve{0\radixsep\overline{186\dek35}}"
 
 
 def test_rational_expansion_roundtrip() -> None:

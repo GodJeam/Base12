@@ -7,6 +7,9 @@ name = "base12"
 version = "0.1.0"
 description = "Computational verification engine and LaTeX table generator for the Base12 arithmetic treatise."
 readme = "README.md"
+authors = [
+    { name = "GodJeam (Giulio Mapelli)" },
+]
 requires-python = ">=3.11"
 dependencies = []
 
