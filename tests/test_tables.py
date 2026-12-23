@@ -3,8 +3,10 @@
 from base12.tables import (
     GENERATED_DIR,
     render_numerals_table,
+    render_power_residues_mod12_table,
     render_powers_of_12_mod_table,
     render_powers_of_12_table,
+    render_primes_base12_table,
 )
 
 
@@ -38,5 +40,25 @@ def test_powers_of_12_mod_table_content_and_sync() -> None:
     assert r"\(7\) & \(1\) & \(-2\) & \(-3\) & \(-1\) & \(2\) & \(3\)" in rendered
 
     disk_path = GENERATED_DIR / "powers_of_12_mod.tex"
+    assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
+    assert disk_path.read_text(encoding="utf-8") == rendered
+
+
+def test_power_residues_mod12_table_content_and_sync() -> None:
+    rendered = render_power_residues_mod12_table()
+    assert r"  \(\dek\) & \(4\) & \(4\) & \(4\) & no \\" in rendered
+    assert r"  \(\el\) & \(1\) & \(\el\) & \(1\) & yes \\" in rendered
+
+    disk_path = GENERATED_DIR / "power_residues_mod12.tex"
+    assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
+    assert disk_path.read_text(encoding="utf-8") == rendered
+
+
+def test_primes_base12_table_content_and_sync() -> None:
+    rendered = render_primes_base12_table(24)
+    assert r"\(\bTen{11}\) & \(\bTwelve{\el}\) & \(\el\) & \(\bTwelve{\dek1}\)" in rendered
+    assert r"\(\bTen{89}\) & \(\bTwelve{75}\) & \(5\) & \(\bTwelve{4701}\)" in rendered
+
+    disk_path = GENERATED_DIR / "primes_base12.tex"
     assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
     assert disk_path.read_text(encoding="utf-8") == rendered

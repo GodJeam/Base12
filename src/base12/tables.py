@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from base12.core import RADIX, format_latex_int, to_digits_lsf
+from base12.primes import first_n_primes
 
 GENERATED_DIR = Path(__file__).resolve().parents[2] / "tex" / "generated"
 
@@ -119,6 +120,71 @@ def render_powers_of_12_mod_table() -> str:
     return "\n".join(lines)
 
 
+def _latex_digit(d: int) -> str:
+    if d == 10:
+        return r"\dek"
+    if d == 11:
+        return r"\el"
+    return str(d)
+
+
+def render_power_residues_mod12_table() -> str:
+    """Render ``r, r^2, r^3, r^4 mod 12`` in Pitman base-12 digits for ``0 <= r < 12``."""
+    lines = [
+        _HEADER,
+        r"\begin{tabular}{@{}ccccc@{}}",
+        r"  \toprule",
+        r"  \(r\) & \(r^2 \bmod 12\) & \(r^3 \bmod 12\) & \(r^4 \bmod 12\) & \(\gcd(r, 12) = 1\) \\",
+        r"  \midrule",
+    ]
+    for r in range(RADIX):
+        coprime = "yes" if r in {1, 5, 7, 11} else "no"
+        cols = " & ".join(
+            f"\\({_latex_digit(pow(r, e, RADIX))}\\)" for e in (1, 2, 3, 4)
+        )
+        lines.append(f"  {cols} & {coprime} \\\\")
+    lines.extend(
+        [
+            r"  \bottomrule",
+            r"\end{tabular}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def render_primes_base12_table(count: int = 24) -> str:
+    """Render a two-column table of the first ``count`` primes in base 10 and base 12."""
+    if count <= 0 or count % 2 != 0:
+        raise ValueError(f"Expected a positive even count, got {count}.")
+    primes = first_n_primes(count)
+    half = count // 2
+    lines = [
+        _HEADER,
+        r"\begin{tabular}{@{}rlcl@{\qquad}rlcl@{}}",
+        r"  \toprule",
+        r"  \(\bTen{p}\) & \(\bTwelve{p}\) & \(p \bmod 12\) & \(\bTwelve{p^2}\)"
+        r" & \(\bTen{p}\) & \(\bTwelve{p}\) & \(p \bmod 12\) & \(\bTwelve{p^2}\) \\",
+        r"  \midrule",
+    ]
+    for i in range(half):
+        p1, p2 = primes[i], primes[i + half]
+        lines.append(
+            f"  \\(\\bTen{{{p1}}}\\) & \\({format_latex_int(p1)}\\)"
+            f" & \\({_latex_digit(p1 % RADIX)}\\) & \\({format_latex_int(p1 * p1)}\\)"
+            f" & \\(\\bTen{{{p2}}}\\) & \\({format_latex_int(p2)}\\)"
+            f" & \\({_latex_digit(p2 % RADIX)}\\) & \\({format_latex_int(p2 * p2)}\\) \\\\"
+        )
+    lines.extend(
+        [
+            r"  \bottomrule",
+            r"\end{tabular}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def generate_all(output_dir: Path = GENERATED_DIR) -> dict[str, Path]:
     """Write all generated LaTeX tables into ``output_dir``."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -126,6 +192,8 @@ def generate_all(output_dir: Path = GENERATED_DIR) -> dict[str, Path]:
         "numerals_0_to_23.tex": render_numerals_table(24),
         "powers_of_12.tex": render_powers_of_12_table(6),
         "powers_of_12_mod.tex": render_powers_of_12_mod_table(),
+        "power_residues_mod12.tex": render_power_residues_mod12_table(),
+        "primes_base12.tex": render_primes_base12_table(24),
     }
     written: dict[str, Path] = {}
     for filename, content in artifacts.items():

@@ -1,6 +1,7 @@
 import Base12.Basic
 import Base12.Positional
 import Base12.Divisibility
+import Base12.Primes
 
 /-!
 # Base12 Formal Library

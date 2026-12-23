@@ -1,0 +1,190 @@
+\chapter{Prime Numbers and Modular Residues}
+\label{ch:primes}
+
+This chapter examines how prime numbers and perfect powers behave modulo~\(12\),
+highlighting both the sharp positional constraints imposed by base~12 and the
+underlying arithmetic theorems that remain completely independent of the choice
+of radix.
+
+\section{Last Base-12 Digits of Primes and Twin Primes}
+
+\begin{theorem}[Last Base-12 Digits of Primes]
+\label{thm:prime_mod12}
+Every prime \(p > 3\) satisfies \(p \bmod 12 \in \{1, 5, 7, 11\}\). In base-12
+positional notation, the least significant digit of every prime \(p > 3\)
+belongs to \(\{1, 5, 7, \el\}\).
+\leanref{Base12.prime\_mod\_radix\_mem, Base12.prime\_head!\_digits\_mem}
+\end{theorem}
+
+\begin{proof}
+Since \(p\) is prime and \(p > 3\), neither \(2\) nor \(3\) can divide \(p\);
+otherwise \(2 = p\) or \(3 = p\), contradicting \(p > 3\). Writing
+\(r = p \bmod 12 \in \{0, 1, \dots, 11\}\), \cref{cor:single_digit_div} rules
+out every multiple of \(2\) (namely \(0, 2, 4, 6, 8, 10\)) and every multiple
+of \(3\) (namely \(0, 3, 6, 9\)). The only remaining residues are
+\(1, 5, 7, 11\), which by \cref{thm:truncation}(3) are the last base-12 digits
+\(1, 5, 7, \el\).
+\end{proof}
+
+\begin{remark}
+Because \(\varphi(12) = 4\), only \(4/12 = 1/3\) of all natural numbers are
+coprime to \(12\) (compared with \(\varphi(10)/10 = 4/10 = 2/5\) in base~10).
+Every number ending in \(0, 2, 3, 4, 6, 8, 9, \dek\) in base~12 (except \(2\)
+and \(3\) themselves) is immediately composite.
+\end{remark}
+
+\begin{corollary}[Twin Primes Beyond \((3, 5)\)]
+\label{cor:twin_primes}
+Let \((p, p + 2)\) be a pair of twin primes with \(p > 3\). Then:
+\begin{enumerate}
+  \item \(p \bmod 12 \in \{5, 11\}\), so in base~12 the pair \((p, p + 2)\) ends
+        in either \((5, 7)\) or \((\el, 1)\).
+  \item \(6 \mid (p + 1)\).
+\end{enumerate}
+\leanref{Base12.twin\_prime\_mod\_radix, Base12.six\_dvd\_twin\_prime\_mid}
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:prime_mod12}, both \(p \bmod 12\) and \((p + 2) \bmod 12\) lie in
+\(\{1, 5, 7, 11\}\). If \(p \equiv 1 \pmod{12}\), then
+\(p + 2 \equiv 3 \pmod{12}\); if \(p \equiv 7 \pmod{12}\), then
+\(p + 2 \equiv 9 \pmod{12}\). Both cases contradict \cref{thm:prime_mod12} for
+\(p + 2\). Hence \(p \bmod 12 \in \{5, 11\}\), which implies
+\(p + 1 \equiv 6 \text{ or } 0 \pmod{12}\), and in either case \(6 \mid (p + 1)\).
+\end{proof}
+
+\section{Quadratic, Cubic, and Higher Power Residues Modulo 12}
+
+\begin{theorem}[Quadratic Residues Modulo 12]
+\label{thm:quad_res12}
+For every \(n \in \N\) (and every \(z \in \Z\)),
+\[
+  n^2 \bmod 12 \in \{0, 1, 4, 9\}.
+\]
+Equivalently, the least significant base-12 digit of a perfect square belongs to
+\(\{0, 1, 4, 9\}\); no perfect square can end in \(2, 3, 5, 6, 7, 8, \dek\), or
+\(\el\).
+\leanref{Base12.sq\_mod\_radix\_mem, Base12.sq\_head!\_digits\_mem, Base12.int\_sq\_emod\_radix\_mem}
+\end{theorem}
+
+\begin{proof}
+Since \(z^2 = |z|^2\), it suffices to check \(n \in \N\). Reducing
+\(n^2 \bmod 12 = (n \bmod 12)^2 \bmod 12\) over all twelve residue classes
+\(r \in \{0, 1, \dots, 11\}\) yields:
+\[
+  0^2 \equiv 6^2 \equiv 0, \quad
+  1^2 \equiv 5^2 \equiv 7^2 \equiv 11^2 \equiv 1, \quad
+  2^2 \equiv 4^2 \equiv 8^2 \equiv 10^2 \equiv 4, \quad
+  3^2 \equiv 9^2 \equiv 9 \pmod{12}.
+\]
+Thus only four of the twelve digits can terminate a square.
+\end{proof}
+
+\begin{corollary}[Squares of Primes Modulo 12 and 24]
+\label{cor:prime_sq}
+For every prime \(p > 3\):
+\begin{enumerate}
+  \item \(p^2 \equiv 1 \pmod{12}\), so the base-12 representation of \(p^2\)
+        always ends in \(1\).
+  \item \(24 \mid (p^2 - 1)\); since \(24 = \bTwelve{20}\), the penultimate
+        base-12 digit of \(p^2\) is always even (that is, \(p^2\) ends in
+        \(01, 21, 41, 61, 81\), or \(\dek 1\)).
+\end{enumerate}
+\leanref{Base12.prime\_sq\_mod\_radix, Base12.twenty\_four\_dvd\_prime\_sq\_sub\_one}
+\end{corollary}
+
+\begin{proof}
+Part~(1) follows from \cref{thm:prime_mod12} and the computation
+\(1^2 \equiv 5^2 \equiv 7^2 \equiv 11^2 \equiv 1 \pmod{12}\). For~(2), since
+\(2 \nmid p\) and \(3 \nmid p\), we have
+\(p \bmod 24 \in \{1, 5, 7, 11, 13, 17, 19, 23\}\), and every such residue
+satisfies \(r^2 \equiv 1 \pmod{24}\). Since \(p > 3\), \(p^2 \ge 1\), whence
+\(24 \mid (p^2 - 1)\).
+\end{proof}
+
+\begin{theorem}[Cubic and Fourth-Power Residues Modulo 12]
+\label{thm:higher_res12}
+For every \(n \in \N\):
+\begin{enumerate}
+  \item \(n^3 \bmod 12 \in \{0, 1, 3, 4, 5, 7, 8, 9, 11\}\); in particular, no
+        perfect cube in base~12 ends in \(2\), \(6\), or \(\dek\).
+  \item \(n^4 \equiv n^2 \pmod{12}\). Consequently, the sequence
+        \((n^e \bmod 12)_{e \ge 2}\) has period at most \(2\), and every even
+        power \(n^{2m}\) (\(m \ge 1\)) ends in \(0, 1, 4\), or \(9\).
+\end{enumerate}
+\leanref{Base12.cube\_mod\_radix\_mem, Base12.pow\_four\_modEq\_sq\_radix}
+\end{theorem}
+
+\begin{proof}
+Direct verification over all twelve residues \(r = n \bmod 12 \in \{0, \dots, 11\}\),
+displayed in \cref{tab:power_residues12}, establishes both claims.
+\end{proof}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Power residues \(r^e \bmod 12\) for \(1 \le e \le 4\) in base-12 digits.}
+  \label{tab:power_residues12}
+  \input{generated/power_residues_mod12}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{The first twenty-four prime numbers in base~10 and base~12, with last digit and square.}
+  \label{tab:primes12}
+  \input{generated/primes_base12}
+\end{table}
+
+\section{Base-Invariant Arithmetic Foundations}
+
+In contrast to the representation-dependent constraints above, the core
+structural theorems of multiplicative number theory depend only on the ring
+\(\Z\) and remain unchanged in base~12. We record the two foundational results
+that connect divisibility, greatest common divisors, and prime numbers.
+
+\begin{theorem}[Euclidean Recurrence and B\'ezout's Identity]
+\label{thm:euclid_bezout}
+For all \(a, b \in \N\):
+\begin{enumerate}
+  \item \(\gcd(a, b) = \gcd(b \bmod a, a)\).
+  \item There exist integers \(u, v \in \Z\) such that
+        \(\gcd(a, b) = a u + b v\).
+\end{enumerate}
+\leanref{Base12.gcd\_rec, Base12.gcd\_bezout}
+\end{theorem}
+
+\begin{example}
+Applying Euclid's algorithm directly in base~12 to
+\(a = \bTwelve{230} = \bTen{324}\) and \(b = \bTwelve{166} = \bTen{222}\):
+\begin{align*}
+  \bTwelve{230} &= 1 \cdot \bTwelve{166} + \bTwelve{86}, &
+  \bTwelve{166} &= 2 \cdot \bTwelve{86} + \bTwelve{16}, \\
+  \bTwelve{86}  &= 5 \cdot \bTwelve{16} + \bTwelve{10}, &
+  \bTwelve{16}  &= 1 \cdot \bTwelve{10} + \bTwelve{6}, \\
+  \bTwelve{10}  &= 2 \cdot \bTwelve{6} + 0.
+\end{align*}
+Thus \(\gcd(\bTwelve{230}, \bTwelve{166}) = \bTwelve{6}\). Back-substitution
+produces the B\'ezout identity
+\[
+  -\bTwelve{11} \cdot \bTwelve{230} + \bTwelve{17} \cdot \bTwelve{166} = \bTwelve{6}
+  \qquad (\text{in base~10: } (-13)\cdot 324 + 19 \cdot 222 = 6).
+\]
+\end{example}
+
+\begin{theorem}[Infinitude of Primes]
+\label{thm:inf_primes}
+For every \(n \in \N\), there exists a prime \(p \ge n\).
+\leanref{Base12.exists\_infinite\_primes}
+\end{theorem}
+
+\begin{proof}
+Consider \(N = n! + 1 > 1\) and let \(p\) be the smallest prime factor of \(N\).
+If \(p < n\), then \(p \mid n!\), so \(p \mid (N - n!) = 1\), a contradiction.
+Hence \(p \ge n\).
+\end{proof}
+
+\begin{remark}
+By Dirichlet's theorem on primes in arithmetic progressions (a deeper analytic
+result beyond elementary arithmetic), each of the four coprime base-12 final
+digits \(1, 5, 7, \el\) actually occurs for infinitely many primes, and
+asymptotically each accounts for one quarter of all primes.
+\end{remark}

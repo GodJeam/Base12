@@ -26,6 +26,13 @@ from base12.divisibility import (
     is_palindrome_base12,
     last_k_digits_value,
 )
+from base12.primes import (
+    extended_gcd,
+    first_n_primes,
+    is_prime,
+    power_residues_mod12,
+    primes_up_to,
+)
 
 __all__ = [
     "ASCII_ALPHABET",
@@ -39,14 +46,19 @@ __all__ = [
     "digits_sum",
     "eval_digits_at",
     "expand_rational",
+    "extended_gcd",
+    "first_n_primes",
     "format_int",
     "format_latex_int",
     "format_latex_rational",
     "from_digits_lsf",
     "from_digits_msf",
     "is_palindrome_base12",
+    "is_prime",
     "last_k_digits_value",
     "parse_int",
+    "power_residues_mod12",
+    "primes_up_to",
     "rational_from_expansion",
     "to_digits_lsf",
     "to_digits_msf",
