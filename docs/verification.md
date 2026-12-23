@@ -10,7 +10,7 @@ Every claim in the treatise is designed to be checked at two complementary level
 | Phase | Topic | Key Theorems | Status |
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Positional Representation | Digit bounds (`Fin 12`), existence & uniqueness (`ofDigits_digits`, `digits_ofDigits`), shifts by $12^k$, truncation mod $12^k$, and digit-length bounds | Formalized (`Base12.Basic`, `Base12.Positional`) |
-| **Phase 2** | Congruences & Divisibility | Rules for divisors of $12$ and $12^2$; $b - 1 = 11$ (casting out elevens); $b + 1 = 13$; rules for $5$ and $7$ | Planned |
+| **Phase 2** | Congruences & Divisibility | Rules for divisors of $12$ and $12^2$; $b - 1 = 11$ (casting out elevens); $b + 1 = 13$ (and even-length palindromes); rules for $5$ and $7$ | Formalized (`Base12.Divisibility`) |
 | **Phase 3** | Primes & Residues mod $12$ | Last digits of primes $p > 3$ ($\in \{1, 5, 7, 11\}$); quadratic residues mod $12$ ($\in \{0, 1, 4, 9\}$) | Planned |
 | **Phase 4** | Rationals & Expansions | Terminating iff denominator prime factors $\subseteq \{2, 3\}$; preperiod/period structure; generating fractions | Planned |
 | **Phase 5** | Positional Algorithms | Correctness of digit-list addition, subtraction, and multiplication with carry | Planned |

@@ -78,12 +78,54 @@ def render_powers_of_12_table(max_exp: int = 6) -> str:
     return "\n".join(lines)
 
 
+def _centered_mod(a: int, m: int) -> int:
+    """Return the least-absolute-value residue of ``a`` modulo ``m`` in ``(-m/2, m/2]``."""
+    r = a % m
+    return r - m if 2 * r > m else r
+
+
+def render_powers_of_12_mod_table() -> str:
+    """Render least-absolute-value residues of ``12^i mod m`` for Chapter 2."""
+    moduli_info: tuple[tuple[int, str], ...] = (
+        (2, "Last digit"),
+        (3, "Last digit"),
+        (4, "Last digit"),
+        (5, r"Base-$2$ eval / $2$-digit alt.\ sum"),
+        (6, "Last digit"),
+        (7, r"$(-2)$-eval / $3$-digit alt.\ sum"),
+        (8, "Last 2 digits"),
+        (9, "Last 2 digits"),
+        (11, "Digit sum"),
+        (12, "Last digit ($0$)"),
+        (13, "Alternating digit sum"),
+    )
+    lines = [
+        _HEADER,
+        r"\begin{tabular}{@{}rrrrrrrl@{}}",
+        r"  \toprule",
+        r"  \(m\) & \(12^0\) & \(12^1\) & \(12^2\) & \(12^3\) & \(12^4\) & \(12^5\) & Base-12 criterion \\",
+        r"  \midrule",
+    ]
+    for m, label in moduli_info:
+        residues = " & ".join(f"\\({_centered_mod(RADIX**i, m)}\\)" for i in range(6))
+        lines.append(f"  \\({m}\\) & {residues} & {label} \\\\")
+    lines.extend(
+        [
+            r"  \bottomrule",
+            r"\end{tabular}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def generate_all(output_dir: Path = GENERATED_DIR) -> dict[str, Path]:
     """Write all generated LaTeX tables into ``output_dir``."""
     output_dir.mkdir(parents=True, exist_ok=True)
     artifacts = {
         "numerals_0_to_23.tex": render_numerals_table(24),
         "powers_of_12.tex": render_powers_of_12_table(6),
+        "powers_of_12_mod.tex": render_powers_of_12_mod_table(),
     }
     written: dict[str, Path] = {}
     for filename, content in artifacts.items():

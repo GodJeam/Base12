@@ -56,3 +56,4 @@ nav:
   - Verification & Roadmap: verification.md
   - Treatise:
       - 1. Positional Representation: chapters/01-positional-representation.md
+      - 2. Congruences & Divisibility: chapters/02-congruences-divisibility.md

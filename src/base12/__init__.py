@@ -18,6 +18,14 @@ from base12.core import (
     to_digits_lsf,
     to_digits_msf,
 )
+from base12.divisibility import (
+    alt_block_sum,
+    alt_digits_sum,
+    digits_sum,
+    eval_digits_at,
+    is_palindrome_base12,
+    last_k_digits_value,
+)
 
 __all__ = [
     "ASCII_ALPHABET",
@@ -26,12 +34,18 @@ __all__ = [
     "RADIX",
     "DigitAlphabet",
     "RationalExpansion",
+    "alt_block_sum",
+    "alt_digits_sum",
+    "digits_sum",
+    "eval_digits_at",
     "expand_rational",
     "format_int",
     "format_latex_int",
     "format_latex_rational",
     "from_digits_lsf",
     "from_digits_msf",
+    "is_palindrome_base12",
+    "last_k_digits_value",
     "parse_int",
     "rational_from_expansion",
     "to_digits_lsf",

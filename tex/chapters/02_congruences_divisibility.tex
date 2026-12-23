@@ -1,0 +1,257 @@
+\chapter{Congruences and Divisibility Criteria}
+\label{ch:divisibility}
+
+Because \(12 = 2^2 \cdot 3\), the structure of divisibility tests in base~12
+differs markedly from base~10 (\(10 = 2 \cdot 5\)). Every criterion in this
+chapter follows from reducing the positional polynomial
+\(n = \sum_{i=0}^{k-1} d_i \cdot 12^i\) modulo an integer \(m\):
+\begin{itemize}
+  \item If \(m\) divides \(12^r\) for some \(r \ge 1\), then \(12^i \equiv 0 \pmod{m}\)
+        for all \(i \ge r\), yielding a \emph{truncation criterion} depending
+        only on the last \(r\) digits.
+  \item If \(\gcd(m, 12) = 1\), the sequence \((12^i \bmod m)_{i \ge 0}\) is
+        purely periodic, yielding a \emph{weighted digit-sum criterion}
+        (with constant weights for \(m = 11\) and alternating signs for
+        \(m = 13\)).
+\end{itemize}
+
+\section{Divisors of Powers of 12}
+
+\begin{theorem}[General Truncation Criterion]
+\label{thm:trunc_div}
+Let \(d, k \in \N\) satisfy \(d \mid 12^k\). Then for every \(n \in \N\),
+\[
+  d \mid n \iff d \mid \val_{12}\bigl(\mathrm{take}_k(\mathrm{digits}_{12}(n))\bigr).
+\]
+\leanref{Base12.dvd\_iff\_dvd\_ofDigits\_take}
+\end{theorem}
+
+\begin{proof}
+By \cref{thm:truncation}(1),
+\(\val_{12}(\mathrm{take}_k(\mathrm{digits}_{12}(n))) = n \bmod 12^k\).
+Writing \(n = 12^k q + (n \bmod 12^k)\), the hypothesis \(d \mid 12^k\) implies
+\(d \mid 12^k q\), so \(d \mid n\) if and only if \(d \mid (n \bmod 12^k)\).
+\end{proof}
+
+\begin{corollary}[Single-Digit Criteria for \(2, 3, 4, 6, 12\)]
+\label{cor:single_digit_div}
+Let \(n \in \N\), and let \(d_0 \in D_{12}\) denote its least significant
+base-12 digit (with \(d_0 = 0\) when \(n = 0\)). For every \(d \mid 12\), we
+have \(d \mid n \iff d \mid d_0\). Explicitly:
+\begin{align*}
+  2 \mid n &\iff d_0 \in \{0, 2, 4, 6, 8, \dek\}, &
+  3 \mid n &\iff d_0 \in \{0, 3, 6, 9\}, \\
+  4 \mid n &\iff d_0 \in \{0, 4, 8\}, &
+  6 \mid n &\iff d_0 \in \{0, 6\}, \\
+  12 \mid n &\iff d_0 = 0.
+\end{align*}
+\leanref{Base12.dvd\_iff\_dvd\_head!, Base12.two\_dvd\_iff\_head!, Base12.three\_dvd\_iff\_head!, Base12.four\_dvd\_iff\_head!, Base12.six\_dvd\_iff\_head!, Base12.twelve\_dvd\_iff\_head!}
+\end{corollary}
+
+\begin{proof}
+This is \cref{thm:trunc_div} with \(k = 1\) combined with
+\cref{thm:truncation}(3), which identifies \(d_0 = n \bmod 12\). For \(d = 12\),
+since \(0 \le d_0 < 12\), the condition \(12 \mid d_0\) holds if and only if
+\(d_0 = 0\).
+\end{proof}
+
+\begin{corollary}[Two-Digit Criteria for \(8, 9, 16\)]
+\label{cor:two_digit_div}
+Since \(12^2 = 144 = 2^4 \cdot 3^2\) is divisible by \(8\), \(9\), and \(16\),
+for every \(d \in \{8, 9, 16\}\) and every \(n \in \N\),
+\[
+  d \mid n \iff d \mid \val_{12}\bigl(\mathrm{take}_2(\mathrm{digits}_{12}(n))\bigr).
+\]
+\leanref{Base12.eight\_dvd\_iff\_take\_two, Base12.nine\_dvd\_iff\_take\_two, Base12.sixteen\_dvd\_iff\_take\_two}
+\end{corollary}
+
+\begin{proof}
+Immediate from \cref{thm:trunc_div} with \(k = 2\), because \(8 \mid 144\),
+\(9 \mid 144\), and \(16 \mid 144\).
+\end{proof}
+
+\begin{remark}
+In base~10, testing divisibility by \(3\) or \(9\) requires summing all digits,
+and testing divisibility by \(8\) or \(16\) requires inspecting the last three
+or four digits. In base~12, \(2, 3, 4, 6, 12\) are all single-digit tests, and
+\(8, 9, 16\) are all two-digit tests.
+\end{remark}
+
+\section{Divisibility by 11 and Casting Out Elevens}
+
+\begin{definition}[Base-12 Digit Sum]
+\label{def:digits_sum}
+For \(n \in \N\) with LSF representation \(\mathrm{digits}_{12}(n) = (d_0, \dots, d_{k-1})\),
+define its \emph{base-12 digit sum} by
+\[
+  S_{12}(n) \coloneqq \sum_{i=0}^{k-1} d_i \in \N.
+\]
+\leanref{Base12.digitsSum}
+\end{definition}
+
+\begin{theorem}[Congruence and Divisibility Modulo 11]
+\label{thm:div_eleven}
+For every \(n \in \N\):
+\begin{enumerate}
+  \item \(n \equiv S_{12}(n) \pmod{11}\).
+  \item \(11 \mid n \iff 11 \mid S_{12}(n)\).
+\end{enumerate}
+\leanref{Base12.modEq\_digitsSum\_eleven, Base12.eleven\_dvd\_iff}
+\end{theorem}
+
+\begin{proof}
+Since \(12 \equiv 1 \pmod{11}\), we have \(12^i \equiv 1^i = 1 \pmod{11}\) for
+every \(i \in \N\). Reducing the representation
+\(n = \sum_{i=0}^{k-1} d_i \cdot 12^i\) modulo \(11\) yields
+\(n \equiv \sum_{i=0}^{k-1} d_i = S_{12}(n) \pmod{11}\), proving~(1). Part~(2)
+follows immediately because \(11 \mid n \iff n \equiv 0 \pmod{11} \iff S_{12}(n) \equiv 0 \pmod{11}\).
+\end{proof}
+
+\begin{proposition}[Casting Out Elevens]
+\label{prop:casting_out_elevens}
+For all \(a, b \in \N\):
+\begin{enumerate}
+  \item \(S_{12}(a + b) \equiv S_{12}(a) + S_{12}(b) \pmod{11}\).
+  \item \(S_{12}(a \cdot b) \equiv S_{12}(a) \cdot S_{12}(b) \pmod{11}\).
+\end{enumerate}
+\leanref{Base12.casting\_out\_elevens\_add, Base12.casting\_out\_elevens\_mul}
+\end{proposition}
+
+\begin{proof}
+By \cref{thm:div_eleven}(1), \(a \equiv S_{12}(a) \pmod{11}\) and
+\(b \equiv S_{12}(b) \pmod{11}\). Compatibility of congruences with addition
+and multiplication gives \(a + b \equiv S_{12}(a) + S_{12}(b) \pmod{11}\) and
+\(a \cdot b \equiv S_{12}(a) \cdot S_{12}(b) \pmod{11}\). Applying
+\cref{thm:div_eleven}(1) to \(a + b\) and \(a \cdot b\) and using symmetry and
+transitivity of congruence yields~(1) and~(2).
+\end{proof}
+
+\begin{example}
+Let \(a = \bTwelve{1\dek 5} = \bTen{269}\) and \(b = \bTwelve{2\el} = \bTen{35}\).
+Their product is \(a \cdot b = \bTen{9415} = \bTwelve{5547}\). Checking by
+casting out elevens:
+\[
+  S_{12}(a) = 1 + 10 + 5 = 16 \equiv 5 \pmod{11}, \qquad
+  S_{12}(b) = 2 + 11 = 13 \equiv 2 \pmod{11},
+\]
+and \(S_{12}(a \cdot b) = 5 + 5 + 4 + 7 = 21 \equiv 10 \equiv 5 \cdot 2 \pmod{11}\).
+Similarly, for \(\bTwelve{3\el 44}\), the digit sum is \(3 + 11 + 4 + 4 = 22\),
+so \(11 \mid \bTwelve{3\el 44}\).
+\end{example}
+
+\begin{remark}
+In base~12, casting out elevens plays the exact structural role of casting out
+nines in base~10 (since \(b - 1 = 11\) instead of \(9\)), with the added
+benefit that \(11\) is prime rather than composite.
+\end{remark}
+
+\section{Divisibility by 13}
+
+\begin{definition}[Alternating Base-12 Digit Sum]
+\label{def:alt_digits_sum}
+For \(n \in \N\) with LSF representation \(\mathrm{digits}_{12}(n) = (d_0, \dots, d_{k-1})\),
+define its \emph{alternating base-12 digit sum} in \(\Z\) by
+\[
+  A_{12}(n) \coloneqq \sum_{i=0}^{k-1} (-1)^i d_i \in \Z.
+\]
+\leanref{Base12.altDigitsSum}
+\end{definition}
+
+\begin{theorem}[Congruence and Divisibility Modulo 13]
+\label{thm:div_thirteen}
+For every \(n \in \N\):
+\begin{enumerate}
+  \item \(n \equiv A_{12}(n) \pmod{13}\) in \(\Z\).
+  \item \(13 \mid n \iff 13 \mid A_{12}(n)\) in \(\Z\).
+\end{enumerate}
+\leanref{Base12.zmodEq\_altDigitsSum\_thirteen, Base12.thirteen\_dvd\_iff}
+\end{theorem}
+
+\begin{proof}
+Since \(12 \equiv -1 \pmod{13}\), we have \(12^i \equiv (-1)^i \pmod{13}\) for
+every \(i \in \N\). Reducing \(n = \sum_{i=0}^{k-1} d_i \cdot 12^i\) modulo
+\(13\) in \(\Z\) yields \(n \equiv \sum_{i=0}^{k-1} (-1)^i d_i = A_{12}(n) \pmod{13}\),
+establishing~(1), from which~(2) follows directly.
+\end{proof}
+
+\begin{corollary}[Even-Length Base-12 Palindromes]
+\label{cor:palindrome_thirteen}
+Every natural number \(n \in \N\) whose base-12 digit sequence is a palindrome
+of even length is divisible by \(13\).
+\leanref{Base12.thirteen\_dvd\_of\_palindrome}
+\end{corollary}
+
+\begin{proof}
+Let \(\mathrm{digits}_{12}(n) = (d_0, \dots, d_{2m-1})\) be a palindrome of
+even length \(2m\), so \(d_{2m-1-i} = d_i\) for all \(0 \le i < 2m\). Because
+\(i\) and \(2m - 1 - i\) have opposite parity, each symmetric pair cancels in
+the alternating sum:
+\[
+  A_{12}(n)
+  = \sum_{i=0}^{m-1} \bigl((-1)^i d_i + (-1)^{2m-1-i} d_{2m-1-i}\bigr)
+  = \sum_{i=0}^{m-1} \bigl((-1)^i - (-1)^i\bigr) d_i
+  = 0.
+\]
+Hence \(13 \mid A_{12}(n)\), and \cref{thm:div_thirteen}(2) gives \(13 \mid n\).
+\end{proof}
+
+\begin{example}
+The four-digit base-12 palindrome \(\bTwelve{1\dek\dek 1} = \bTen{3289}\) has
+\(A_{12}(\bTen{3289}) = 1 - 10 + 10 - 1 = 0\), and indeed \(3289 = 13 \cdot 253\).
+\end{example}
+
+\section{Divisibility by 5 and 7}
+
+Because neither \(5\) nor \(7\) divides \(12\), \(12 - 1\), or \(12 + 1\), their
+criteria arise from the higher multiplicative orders of \(12\) modulo \(5\)
+(\(\ord_5(12) = 4\), with \(12^2 \equiv -1\)) and modulo \(7\)
+(\(\ord_7(12) = 6\), with \(12^3 \equiv -1\)).
+
+\begin{theorem}[Divisibility Criteria for 5 and 7]
+\label{thm:div_five_seven}
+Let \(n \in \N\) have LSF base-12 digits \((d_0, \dots, d_{k-1})\). Then:
+\begin{enumerate}
+  \item \(n \equiv \sum_{i=0}^{k-1} d_i \cdot 2^i \pmod{5}\), and hence
+        \(5 \mid n \iff 5 \mid \sum_{i=0}^{k-1} d_i \cdot 2^i\).
+  \item \(n \equiv \sum_{i=0}^{k-1} d_i \cdot (-2)^i \pmod{7}\) in \(\Z\), and
+        hence \(7 \mid n \iff 7 \mid \sum_{i=0}^{k-1} d_i \cdot (-2)^i\).
+  \item Moreover, \(12^2 \equiv -1 \pmod{5}\) and \(12^3 \equiv -1 \pmod{7}\),
+        so \(5 \mid n\) iff \(5\) divides the alternating sum of the two-digit
+        base-12 blocks of \(n\), and \(7 \mid n\) iff \(7\) divides the
+        alternating sum of the three-digit base-12 blocks of \(n\).
+\end{enumerate}
+\leanref{Base12.modEq\_ofDigits\_two\_five, Base12.five\_dvd\_iff, Base12.zmodEq\_ofDigits\_neg\_two\_seven, Base12.seven\_dvd\_iff, Base12.radix\_sq\_zmodEq\_neg\_one\_five, Base12.radix\_cube\_zmodEq\_neg\_one\_seven}
+\end{theorem}
+
+\begin{proof}
+Since \(12 \equiv 2 \pmod{5}\) and \(12 \equiv -2 \pmod{7}\), replacing the
+radix \(12\) by \(2\) modulo \(5\) and by \(-2\) modulo \(7\) in
+\(n = \sum_{i=0}^{k-1} d_i \cdot 12^i\) proves~(1) and~(2). For~(3), note that
+\(12^2 = 144 = 5 \cdot 29 - 1 \equiv -1 \pmod{5}\) and
+\(12^3 = 1728 = 7 \cdot 247 - 1 \equiv -1 \pmod{7}\). Grouping digits into
+blocks of length \(2\) (base \(12^2\)) or length \(3\) (base \(12^3\)) reduces
+\(n\) modulo \(5\) or \(7\) to the alternating sum of those block values.
+\end{proof}
+
+\begin{example}
+Consider \(\bTwelve{2344} = \bTen{3940}\) and \(\bTwelve{102109}\):
+\begin{itemize}
+  \item For \(\bTwelve{2344}\), evaluating the LSF digits \((4, 4, 3, 2)\) at
+        \(2\) yields \(4 + 2 \cdot 4 + 4 \cdot 3 + 8 \cdot 2 = 40\), divisible
+        by \(5\). Equivalently, the alternating two-digit block sum is
+        \(\bTwelve{44} - \bTwelve{23} = 52 - 27 = 25\), also divisible by \(5\).
+  \item For \(\bTwelve{102109}\), the alternating three-digit block sum is
+        \(\bTwelve{109} - \bTwelve{102} = 7\), so \(7 \mid \bTwelve{102109}\).
+\end{itemize}
+\end{example}
+
+\Cref{tab:powers12mod} (generated automatically by \texttt{python -m base12.tables})
+summarizes the centered residues of \(12^i \bmod m\) for all moduli studied in
+this chapter.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Least-absolute-value residues of \(12^i \bmod m\) and resulting base-12 divisibility criteria.}
+  \label{tab:powers12mod}
+  \input{generated/powers_of_12_mod}
+\end{table}
