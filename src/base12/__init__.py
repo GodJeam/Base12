@@ -1,5 +1,13 @@
 """Exact base-12 arithmetic and computational verification utilities."""
 
+from base12.algorithms import (
+    add_digits_lsf,
+    divmod_digits_lsf,
+    mul_digit_lsf,
+    mul_digits_lsf,
+    normalize_lsf,
+    sub_digits_lsf,
+)
 from base12.core import (
     ASCII_ALPHABET,
     DEFAULT_ALPHABET,
@@ -51,9 +59,11 @@ __all__ = [
     "RADIX",
     "DigitAlphabet",
     "RationalExpansion",
+    "add_digits_lsf",
     "alt_block_sum",
     "alt_digits_sum",
     "digits_sum",
+    "divmod_digits_lsf",
     "eval_digits_at",
     "expand_rational",
     "extended_gcd",
@@ -70,7 +80,10 @@ __all__ = [
     "is_terminating_base10",
     "is_terminating_base12",
     "last_k_digits_value",
+    "mul_digit_lsf",
+    "mul_digits_lsf",
     "multiplicative_order",
+    "normalize_lsf",
     "parse_int",
     "period_length_base12",
     "power_residues_mod12",
@@ -78,6 +91,7 @@ __all__ = [
     "prime_factorization",
     "primes_up_to",
     "rational_from_expansion",
+    "sub_digits_lsf",
     "to_digits_lsf",
     "to_digits_msf",
 ]

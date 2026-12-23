@@ -3,6 +3,7 @@ import Base12.Positional
 import Base12.Divisibility
 import Base12.Primes
 import Base12.Rationals
+import Base12.Algorithms
 
 /-!
 # Base12 Formal Library

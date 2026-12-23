@@ -1,0 +1,379 @@
+\chapter{Positional Arithmetic Algorithms}
+\label{ch:algorithms}
+
+Chapters~1 through~4 established the representation of natural numbers,
+congruence criteria, prime constraints, and rational expansions in base~12.
+We conclude the treatise by formalizing the four classical positional
+algorithms directly on base-12 digit lists: addition with carry, subtraction
+with borrow, schoolbook multiplication, and most-significant-first long
+division. Throughout this chapter, formal digit sequences are ordered
+least-significant first (LSF) to match \texttt{Base12.digits} and
+\texttt{Base12.ofDigits}.
+
+\section{Canonical Normalization of Digit Lists}
+
+An arbitrary finite sequence \(L = (d_0, d_1, \dots, d_{m-1})\) of base-12
+digits (\(0 \le d_i < 12\)) may contain trailing zeros (corresponding to
+leading zeros in written MSF notation). While trailing zeros do not alter
+\(\val_{12}(L)\), uniqueness of canonical representation
+(\cref{ch:positional}) requires stripping them.
+
+\begin{definition}[LSF Normalization]
+\label{def:normalize}
+Define \(\mathrm{normalize}\) recursively on finite lists of natural numbers by
+\begin{align*}
+  \mathrm{normalize}(()) &= (), \\
+  \mathrm{normalize}(d \mathbin{::} L) &=
+  \begin{cases}
+    () & \text{if } \mathrm{normalize}(L) = () \text{ and } d = 0, \\
+    (d) & \text{if } \mathrm{normalize}(L) = () \text{ and } d \ne 0, \\
+    d \mathbin{::} \mathrm{normalize}(L) & \text{if } \mathrm{normalize}(L) \ne ().
+  \end{cases}
+\end{align*}
+\leanref{Base12.normalize}
+\end{definition}
+
+\begin{proposition}[Properties of Normalization]
+\label{prop:normalize}
+For every list \(L\) of natural numbers:
+\begin{enumerate}
+  \item \(\val_{12}(\mathrm{normalize}(L)) = \val_{12}(L)\).
+  \item If every \(d \in L\) satisfies \(d < 12\), then every
+        \(d \in \mathrm{normalize}(L)\) satisfies \(d < 12\).
+  \item Whenever \(\mathrm{normalize}(L) \ne ()\), its last (most significant)
+        digit is nonzero.
+  \item Consequently, if every \(d \in L\) satisfies \(d < 12\), then
+        \(\mathrm{normalize}(L) = \mathrm{digits}_{12}(\val_{12}(L))\).
+\end{enumerate}
+\leanref{Base12.ofDigits\_normalize, Base12.normalize\_lt\_radix, Base12.normalize\_getLast\_ne\_zero, Base12.normalize\_eq\_digits}
+\end{proposition}
+
+\begin{proof}
+Parts~(1) through~(3) follow by structural induction on \(L\): if
+\(\mathrm{normalize}(L') = ()\), the induction hypothesis gives
+\(\val_{12}(L') = 0\), so dropping a zero head preserves
+\(\val_{12}(0 \mathbin{::} L') = 0 + 12 \cdot 0 = 0\). Part~(4) follows from
+uniqueness of canonical base-12 digit lists applied to \(\mathrm{normalize}(L)\).
+\end{proof}
+
+\section{Positional Addition and Subtraction}
+
+\begin{definition}[Base-12 Addition with Carry]
+\label{def:add_digits}
+Define \(\mathrm{addWithCarry}(A, B, c)\) structurally on LSF digit lists
+\(A, B\) and incoming carry \(c \in \N\) by:
+\begin{align*}
+  \mathrm{addWithCarry}((), (), c) &= \mathrm{digits}_{12}(c), \\
+  \mathrm{addWithCarry}((), b \mathbin{::} B', c) &=
+    \bigl((b + c) \bmod 12\bigr) \mathbin{::}
+    \mathrm{addWithCarry}\bigl((), B', \lfloor(b + c)/12\rfloor\bigr), \\
+  \mathrm{addWithCarry}(a \mathbin{::} A', (), c) &=
+    \bigl((a + c) \bmod 12\bigr) \mathbin{::}
+    \mathrm{addWithCarry}\bigl(A', (), \lfloor(a + c)/12\rfloor\bigr), \\
+  \mathrm{addWithCarry}(a \mathbin{::} A', b \mathbin{::} B', c) &=
+    \bigl((a + b + c) \bmod 12\bigr) \\
+    &\qquad \mathbin{::} \mathrm{addWithCarry}\bigl(A', B', \lfloor(a + b + c)/12\rfloor\bigr),
+\end{align*}
+and set \(\mathrm{addDigits}(A, B) = \mathrm{addWithCarry}(A, B, 0)\).
+\leanref{Base12.addWithCarry, Base12.addDigits}
+\end{definition}
+
+\begin{theorem}[Carry Bound and Correctness of Base-12 Addition]
+\label{thm:add_digits}
+For all LSF digit lists \(A, B\) and all \(c \in \N\):
+\begin{enumerate}
+  \item \emph{Carry bound:} If \(a, b < 12\) and \(c \le 1\), then
+        \(\lfloor(a + b + c)/12\rfloor \le 1\).
+  \item \emph{Value preservation:}
+        \(\val_{12}(\mathrm{addWithCarry}(A, B, c)) = \val_{12}(A) + \val_{12}(B) + c\),
+        and hence \(\val_{12}(\mathrm{addDigits}(A, B)) = \val_{12}(A) + \val_{12}(B)\).
+  \item \emph{Digit bound:} Every digit of \(\mathrm{addDigits}(A, B)\) is strictly
+        less than \(12\).
+  \item \emph{Canonical closure:} For all \(m, n \in \N\),
+        \(\mathrm{addDigits}(\mathrm{digits}_{12}(m), \mathrm{digits}_{12}(n)) = \mathrm{digits}_{12}(m + n)\)
+        without requiring trailing-zero normalization.
+\end{enumerate}
+\leanref{Base12.add\_carry\_le\_one, Base12.ofDigits\_addWithCarry, Base12.ofDigits\_addDigits, Base12.addWithCarry\_lt\_radix, Base12.addDigits\_lt\_radix, Base12.addWithCarry\_getLast\_ne\_zero, Base12.addDigits\_digits}
+\end{theorem}
+
+\begin{proof}
+For~(1), \(a, b \le 11\) and \(c \le 1\) imply \(a + b + c \le 23 < 2 \cdot 12\).
+For~(2), induction on the pair \((A, B)\) applies Euclidean division
+\((s \bmod 12) + 12 \lfloor s / 12 \rfloor = s\) at each column, with base case
+\(\val_{12}(\mathrm{digits}_{12}(c)) = c\). Part~(3) holds because every
+emitted digit is either a remainder modulo \(12\) or a digit of
+\(\mathrm{digits}_{12}(c)\). For~(4), if \(A\) and \(B\) have no trailing
+zeros, the final nonempty column has sum \(s \ge 1\), so either
+\(s \bmod 12 = s \ne 0\) (with zero outgoing carry) or \(\lfloor s/12 \rfloor \ge 1\)
+(whose canonical representation has a nonzero last digit); uniqueness of
+canonical representation then identifies the result with
+\(\mathrm{digits}_{12}(m + n)\).
+\end{proof}
+
+\Cref{tab:addition_table} provides the complete single-digit base-12 addition
+table (autogenerated by \texttt{python -m base12.tables}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Single-digit addition table in base~12 (entries written in Pitman base-12 digits).}
+  \label{tab:addition_table}
+  \input{generated/addition_table_base12}
+\end{table}
+
+\begin{example}
+We compute \(\bTwelve{5\dek 7} + \bTwelve{3\el 8}\) column by column from right
+to left (checking in base~10: \(847 + 572 = 1419\)):
+\begin{itemize}
+  \item Units: \(7 + 8 = \bTwelve{13}\), write \(3\), carry \(1\).
+  \item Twelves: \(\dek + \el + 1 = 10 + 11 + 1 = \bTwelve{1\dek}\), write \(\dek\), carry \(1\).
+  \item \(12^2\)-place: \(5 + 3 + 1 = 9\), write \(9\), carry \(0\).
+\end{itemize}
+Thus \(\bTwelve{5\dek 7} + \bTwelve{3\el 8} = \bTwelve{9\dek 3}\). Similarly,
+\(\bTwelve{7\el\dek} + \bTwelve{645} = \bTwelve{1243}\) illustrates an outgoing
+carry of \(1\) creating a new leading digit.
+\end{example}
+
+Unlike addition, column subtraction can cancel high-order digits and create
+leading zeros, so normalization is essential to recover the canonical
+representation.
+
+\begin{definition}[Base-12 Subtraction with Borrow]
+\label{def:sub_digits}
+Define \(\mathrm{subWithBorrow}(A, B, r)\) on LSF lists \(A, B\) and incoming
+borrow \(r \in \{0, 1\}\) by:
+\begin{align*}
+  &\mathrm{subWithBorrow}((), B, r) = (), \\
+  &\mathrm{subWithBorrow}(a \mathbin{::} A', (), r) =
+    \begin{cases}
+      (a - r) \mathbin{::} \mathrm{subWithBorrow}(A', (), 0) & \text{if } r \le a, \\
+      (a + 12 - r) \mathbin{::} \mathrm{subWithBorrow}(A', (), 1) & \text{if } a < r,
+    \end{cases} \\
+  &\mathrm{subWithBorrow}(a \mathbin{::} A', b \mathbin{::} B', r) = \\
+  &\qquad
+    \begin{cases}
+      (a - (b + r)) \mathbin{::} \mathrm{subWithBorrow}(A', B', 0) & \text{if } b + r \le a, \\
+      (a + 12 - (b + r)) \mathbin{::} \mathrm{subWithBorrow}(A', B', 1) & \text{if } a < b + r,
+    \end{cases}
+\end{align*}
+and define canonical subtraction \(\mathrm{subDigits}(A, B) = \mathrm{normalize}(\mathrm{subWithBorrow}(A, B, 0))\).
+\leanref{Base12.subWithBorrow, Base12.subDigits}
+\end{definition}
+
+\begin{theorem}[Correctness of Base-12 Subtraction]
+\label{thm:sub_digits}
+Let \(A, B\) be LSF lists of base-12 digits (\(d < 12\)).
+\begin{enumerate}
+  \item For \(r \in \{0, 1\}\) with \(\val_{12}(B) + r \le \val_{12}(A)\),
+        every digit of \(\mathrm{subWithBorrow}(A, B, r)\) is strictly less than
+        \(12\), and
+        \(\val_{12}(\mathrm{subWithBorrow}(A, B, r)) = \val_{12}(A) - (\val_{12}(B) + r)\).
+  \item If \(\val_{12}(B) \le \val_{12}(A)\), then
+        \(\val_{12}(\mathrm{subDigits}(A, B)) = \val_{12}(A) - \val_{12}(B)\)
+        and every digit of \(\mathrm{subDigits}(A, B)\) is strictly less than \(12\).
+  \item For all \(m, n \in \N\) with \(n \le m\),
+        \(\mathrm{subDigits}(\mathrm{digits}_{12}(m), \mathrm{digits}_{12}(n)) = \mathrm{digits}_{12}(m - n)\).
+\end{enumerate}
+\leanref{Base12.ofDigits\_subWithBorrow, Base12.subWithBorrow\_lt\_radix, Base12.ofDigits\_subDigits, Base12.subDigits\_lt\_radix, Base12.subDigits\_digits}
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on \((A, B)\). At column \((a, b)\) with incoming borrow
+\(r \le 1\): if \(b + r \le a < 12\), then \(a - (b + r) < 12\) and
+\(12 \val_{12}(B') \le (a - b - r) + 12 \val_{12}(A')\) implies
+\(\val_{12}(B') \le \val_{12}(A')\). If instead \(a < b + r\), then since
+\(b \le 11\) and \(r \le 1\) we have \(b + r \le 12 \le a + 12\), yielding
+\(0 \le a + 12 - (b + r) < 12\), while
+\((b + r) + 12 \val_{12}(B') \le a + 12 \val_{12}(A')\) forces
+\(\val_{12}(B') + 1 \le \val_{12}(A')\). In both branches, combining the emitted
+digit with \(12\) times the inductive hypothesis yields
+\(\val_{12}(A) - (\val_{12}(B) + r)\). Parts~(2) and~(3) then follow from
+\cref{prop:normalize}.
+\end{proof}
+
+\begin{example}
+Consider \(\bTwelve{105} - \bTwelve{\el 7}\) (in base~10: \(149 - 139 = 10\)):
+\begin{itemize}
+  \item Units: \(5 < 7\), borrow \(1\); \(5 + 12 - 7 = 10 = \dek\), outgoing borrow \(1\).
+  \item Twelves: \(0 < 11 + 1 = 12\), borrow \(1\); \(0 + 12 - 12 = 0\), outgoing borrow \(1\).
+  \item \(12^2\)-place: \(1 - 1 = 0\), outgoing borrow \(0\).
+\end{itemize}
+Raw \(\mathrm{subWithBorrow}\) outputs the LSF list \((10, 0, 0)\), and
+\(\mathrm{normalize}(10, 0, 0) = (10)\) recovers the canonical difference
+\(\bTwelve{\dek}\).
+\end{example}
+
+\section{Positional Multiplication}
+
+\begin{definition}[Single-Digit and Schoolbook Base-12 Multiplication]
+\label{def:mul_digits}
+For \(k \in \N\) and an LSF list \(A\), define single-digit multiplication with
+carry \(c\) by
+\begin{align*}
+  \mathrm{mulDigitWithCarry}(k, (), c) &= \mathrm{digits}_{12}(c), \\
+  \mathrm{mulDigitWithCarry}(k, a \mathbin{::} A', c) &=
+    \bigl((a k + c) \bmod 12\bigr) \\
+    &\qquad \mathbin{::}
+    \mathrm{mulDigitWithCarry}\bigl(k, A', \lfloor(a k + c)/12\rfloor\bigr),
+\end{align*}
+and set \(\mathrm{mulDigit}(k, A) = \mathrm{mulDigitWithCarry}(k, A, 0)\).
+Schoolbook multi-digit multiplication is defined recursively on the second
+factor \(B\) by
+\begin{align*}
+  \mathrm{mulDigits}(A, ()) &= (), \\
+  \mathrm{mulDigits}(A, b \mathbin{::} B') &=
+    \mathrm{addDigits}\bigl(\mathrm{mulDigit}(b, A),\; 0 \mathbin{::} \mathrm{mulDigits}(A, B')\bigr).
+\end{align*}
+\leanref{Base12.mulDigitWithCarry, Base12.mulDigit, Base12.mulDigits}
+\end{definition}
+
+\begin{theorem}[Carry Bound and Correctness of Base-12 Multiplication]
+\label{thm:mul_digits}
+For all LSF lists \(A, B\) and all \(k, c \in \N\):
+\begin{enumerate}
+  \item \emph{Carry bound:} If \(a, k, c < 12\), then
+        \(\lfloor(a k + c)/12\rfloor < 12\) (every multiplication carry is
+        itself a single base-12 digit).
+  \item \emph{Single-digit correctness:}
+        \(\val_{12}(\mathrm{mulDigitWithCarry}(k, A, c)) = \val_{12}(A)\cdot k + c\)
+        and \(\val_{12}(\mathrm{mulDigit}(k, A)) = \val_{12}(A)\cdot k\), with
+        all output digits strictly less than \(12\).
+  \item \emph{Multi-digit correctness:}
+        \(\val_{12}(\mathrm{mulDigits}(A, B)) = \val_{12}(A)\cdot \val_{12}(B)\),
+        with all output digits strictly less than \(12\).
+  \item \emph{Canonical product:} For all \(m, n \in \N\),
+        \(\mathrm{normalize}\bigl(\mathrm{mulDigits}(\mathrm{digits}_{12}(m), \mathrm{digits}_{12}(n))\bigr)
+        = \mathrm{digits}_{12}(m n)\).
+\end{enumerate}
+\leanref{Base12.mul\_carry\_lt\_radix, Base12.ofDigits\_mulDigitWithCarry, Base12.mulDigitWithCarry\_lt\_radix, Base12.ofDigits\_mulDigit, Base12.ofDigits\_mulDigits, Base12.mulDigits\_lt\_radix, Base12.normalize\_mulDigits\_digits}
+\end{theorem}
+
+\begin{proof}
+For~(1), \(a, k, c \le 11\) gives \(a k + c \le 11 \cdot 11 + 11 = 132 < 144 = 12^2\),
+so \(\lfloor(a k + c)/12\rfloor \le 11 < 12\). Part~(2) follows by induction on
+\(A\) using \((a k + c) \bmod 12 + 12\lfloor(a k + c)/12\rfloor = a k + c\).
+For~(3), induction on \(B\) combines \cref{thm:add_digits} with the shift
+identity \(\val_{12}(0 \mathbin{::} L) = 12 \val_{12}(L)\):
+\[
+  \val_{12}\bigl(\mathrm{mulDigits}(A, b \mathbin{::} B')\bigr)
+  = \val_{12}(A)\cdot b + 12 \cdot \val_{12}(A)\val_{12}(B')
+  = \val_{12}(A)\bigl(b + 12 \val_{12}(B')\bigr).
+\]
+Part~(4) follows immediately from~(3) and \cref{prop:normalize}.
+\end{proof}
+
+\Cref{tab:multiplication_table} displays the complete \(12 \times 12\) base-12
+multiplication table.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Single-digit multiplication table in base~12 (entries written in Pitman base-12 digits).}
+  \label{tab:multiplication_table}
+  \input{generated/multiplication_table_base12}
+\end{table}
+
+\begin{remark}
+Because \(12 = 2^2 \cdot 3\), the rows and columns of
+\cref{tab:multiplication_table} for the divisors \(2, 3, 4, 6\) exhibit short
+periodic cycles in their last digits (of lengths \(6, 4, 3, 2\) respectively).
+Moreover, for every \(1 \le k \le 11\),
+\[
+  11 \cdot k = (12 - 1) k = (k - 1)\cdot 12 + (12 - k),
+\]
+so the \(\el\)-row consists of two-digit numerals whose digits sum to \(\el\)
+(for instance \(\el \times 5 = \bTwelve{47}\) and \(\el \times \el = \bTwelve{\dek 1}\)),
+mirroring the base-10 multiples of \(9\).
+\end{remark}
+
+\begin{example}
+We compute \(\bTwelve{2\el} \times \bTwelve{15}\) (in base~10: \(35 \times 17 = 595\)):
+\begin{itemize}
+  \item Partial product by \(5\): \(5 \times \el = \bTwelve{47}\) (write \(7\),
+        carry \(4\)); \(5 \times 2 + 4 = 14 = \bTwelve{12}\), giving
+        \(\mathrm{mulDigit}(5, (11, 2)) = (7, 2, 1) = \bTwelve{127}\).
+  \item Shifted partial product by \(1\): \(\bTwelve{2\el 0}\).
+  \item Sum: \(\bTwelve{127} + \bTwelve{2\el 0} = \bTwelve{417}\)
+        (\(4 \cdot 144 + 1 \cdot 12 + 7 = 595\)).
+\end{itemize}
+\end{example}
+
+\section{Positional Long Division}
+
+While addition, subtraction, and multiplication proceed least-significant
+digit first, positional long division operates from the most significant digit
+downward, propagating a running remainder \(r < d\) via Horner's recurrence.
+
+\begin{definition}[Base-12 Long Division]
+\label{def:divmod_digits}
+For a divisor \(d \in \N\), define \(\mathrm{divModMsfAux}(d, M, r)\) on a
+most-significant-first (MSF) digit list \(M\) and incoming remainder \(r \in \N\)
+by
+\begin{align*}
+  \mathrm{divModMsfAux}(d, (), r) &= ((), r), \\
+  \mathrm{divModMsfAux}(d, x \mathbin{::} M', r) &=
+    \bigl(\lfloor(12 r + x)/d\rfloor \mathbin{::} Q',\; \mathrm{rem}\bigr),
+\end{align*}
+where \((Q', \mathrm{rem}) = \mathrm{divModMsfAux}(d, M', (12 r + x) \bmod d)\).
+For an LSF dividend \(A\), let \((Q_{\mathrm{msf}}, \mathrm{rem}) = \mathrm{divModMsfAux}(d, A^{\mathrm{rev}}, 0)\)
+and define
+\[
+  \mathrm{divModDigits}(A, d) = \bigl(\mathrm{normalize}(Q_{\mathrm{msf}}^{\mathrm{rev}}),\; \mathrm{rem}\bigr).
+\]
+\leanref{Base12.divModMsfAux, Base12.divModDigits}
+\end{definition}
+
+\begin{theorem}[Correctness of Base-12 Positional Long Division]
+\label{thm:divmod_digits}
+Let \(d \in \N\) with \(d > 0\).
+\begin{enumerate}
+  \item \emph{Horner-Euclidean invariant:} For every MSF list \(M\) and
+        \(r \in \N\), writing \((Q, \mathrm{rem}) = \mathrm{divModMsfAux}(d, M, r)\),
+        we have \(|Q| = |M|\) and
+        \[
+          d \cdot \val_{12}(Q^{\mathrm{rev}}) + \mathrm{rem}
+          = 12^{|M|} \cdot r + \val_{12}(M^{\mathrm{rev}}).
+        \]
+  \item \emph{Digit and remainder bounds:} If \(r < d\) and every \(x \in M\)
+        satisfies \(x < 12\), then \(\mathrm{rem} < d\) and every quotient digit
+        \(q \in Q\) satisfies \(q < 12\).
+  \item \emph{Exact Euclidean quotient and remainder:} For every LSF list \(A\)
+        of base-12 digits,
+        \[
+          \mathrm{divModDigits}(A, d)
+          = \bigl(\mathrm{digits}_{12}(\lfloor \val_{12}(A) / d \rfloor),\; \val_{12}(A) \bmod d\bigr).
+        \]
+        In particular, for every \(n \in \N\),
+        \[
+          \mathrm{divModDigits}\bigl(\mathrm{digits}_{12}(n), d\bigr)
+          = \bigl(\mathrm{digits}_{12}(\lfloor n / d \rfloor),\; n \bmod d\bigr).
+        \]
+\end{enumerate}
+\leanref{Base12.divModMsfAux\_length, Base12.divModMsfAux\_spec, Base12.divModMsfAux\_rem\_lt, Base12.divModMsfAux\_lt\_radix, Base12.divModDigits\_eq, Base12.divModDigits\_digits}
+\end{theorem}
+
+\begin{proof}
+For~(1), induction on \(M\) uses the concatenation formula
+\(\val_{12}(Q'^{\mathrm{rev}} \mathbin{+\!+} (q_0)) = \val_{12}(Q'^{\mathrm{rev}}) + 12^{|M'|} q_0\)
+from \cref{ch:positional} together with
+\(d \lfloor (12 r + x)/d \rfloor + ((12 r + x) \bmod d) = 12 r + x\).
+For~(2), \(r \le d - 1\) and \(x \le 11\) yield
+\(12 r + x \le 12(d - 1) + 11 = 12 d - 1 < 12 d\), so every emitted quotient
+digit satisfies \(\lfloor(12 r + x)/d\rfloor < 12\), while each updated
+remainder satisfies \((12 r + x) \bmod d < d\). Finally, setting \(r = 0\) and
+\(M = A^{\mathrm{rev}}\) gives
+\(d \cdot \val_{12}(Q_{\mathrm{msf}}^{\mathrm{rev}}) + \mathrm{rem} = \val_{12}(A)\)
+with \(\mathrm{rem} < d\); uniqueness of Euclidean division and
+\cref{prop:normalize} yield~(3).
+\end{proof}
+
+\begin{example}
+We divide \(\bTwelve{2\dek 8}\) by \(d = 7\) (in base~10: \(416 = 7 \cdot 59 + 3\)),
+processing the MSF digits \((2, 10, 8)\) with initial remainder \(r_0 = 0\):
+\begin{itemize}
+  \item Digit \(2\): \(12 \cdot 0 + 2 = 2 = 0 \cdot 7 + 2\), so \(q_2 = 0\) and \(r_1 = 2\).
+  \item Digit \(\dek = 10\): \(12 \cdot 2 + 10 = 34 = 4 \cdot 7 + 6\), so \(q_1 = 4\) and \(r_2 = 6\).
+  \item Digit \(8\): \(12 \cdot 6 + 8 = 80 = 11 \cdot 7 + 3\), so \(q_0 = \el\) and \(r_3 = 3\).
+\end{itemize}
+Reversing the MSF quotient \((0, 4, 11)\) gives LSF \((11, 4, 0)\), and
+\(\mathrm{normalize}(11, 4, 0) = (11, 4)\) yields the canonical base-12
+quotient \(\bTwelve{4\el}\) with remainder \(3\).
+\end{example}

@@ -226,6 +226,59 @@ def render_unit_fractions_table(max_den: int = 24) -> str:
     return "\n".join(lines)
 
 
+def _latex_bare_int(n: int) -> str:
+    """Format a non-negative integer in bare Pitman base-12 LaTeX (without outer ``(...)_12``)."""
+    if n == 0:
+        return "0"
+    return "".join(_latex_digit(d) for d in reversed(to_digits_lsf(n)))
+
+
+def render_addition_table() -> str:
+    """Render the complete 12x12 base-12 addition table in Pitman digits."""
+    header_cells = " & ".join(f"\\({_latex_digit(j)}\\)" for j in range(RADIX))
+    lines = [
+        _HEADER,
+        r"\begin{tabular}{@{}c|rrrrrrrrrrrr@{}}",
+        r"  \toprule",
+        f"  \\(+\\) & {header_cells} \\\\",
+        r"  \midrule",
+    ]
+    for i in range(RADIX):
+        row_cells = " & ".join(f"\\({_latex_bare_int(i + j)}\\)" for j in range(RADIX))
+        lines.append(f"  \\({_latex_digit(i)}\\) & {row_cells} \\\\")
+    lines.extend(
+        [
+            r"  \bottomrule",
+            r"\end{tabular}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def render_multiplication_table() -> str:
+    """Render the complete 12x12 base-12 multiplication table in Pitman digits."""
+    header_cells = " & ".join(f"\\({_latex_digit(j)}\\)" for j in range(RADIX))
+    lines = [
+        _HEADER,
+        r"\begin{tabular}{@{}c|rrrrrrrrrrrr@{}}",
+        r"  \toprule",
+        f"  \\(\\times\\) & {header_cells} \\\\",
+        r"  \midrule",
+    ]
+    for i in range(RADIX):
+        row_cells = " & ".join(f"\\({_latex_bare_int(i * j)}\\)" for j in range(RADIX))
+        lines.append(f"  \\({_latex_digit(i)}\\) & {row_cells} \\\\")
+    lines.extend(
+        [
+            r"  \bottomrule",
+            r"\end{tabular}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def generate_all(output_dir: Path = GENERATED_DIR) -> dict[str, Path]:
     """Write all generated LaTeX tables into ``output_dir``."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -236,6 +289,8 @@ def generate_all(output_dir: Path = GENERATED_DIR) -> dict[str, Path]:
         "power_residues_mod12.tex": render_power_residues_mod12_table(),
         "primes_base12.tex": render_primes_base12_table(24),
         "unit_fractions_base12.tex": render_unit_fractions_table(24),
+        "addition_table_base12.tex": render_addition_table(),
+        "multiplication_table_base12.tex": render_multiplication_table(),
     }
     written: dict[str, Path] = {}
     for filename, content in artifacts.items():

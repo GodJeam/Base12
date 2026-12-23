@@ -2,6 +2,8 @@
 
 from base12.tables import (
     GENERATED_DIR,
+    render_addition_table,
+    render_multiplication_table,
     render_numerals_table,
     render_power_residues_mod12_table,
     render_powers_of_12_mod_table,
@@ -72,5 +74,27 @@ def test_unit_fractions_table_content_and_sync() -> None:
     assert r"  \(13\) & \(13\) & \(\bTwelve{0\radixsep\overline{0\el}}\) & \(0\) & \(2\) & no / no \\" in rendered
 
     disk_path = GENERATED_DIR / "unit_fractions_base12.tex"
+    assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
+    assert disk_path.read_text(encoding="utf-8") == rendered
+
+
+def test_addition_table_content_and_sync() -> None:
+    rendered = render_addition_table()
+    # ↋ + ↋ = (1↊)_12, 6 + 6 = (10)_12, 7 + 8 = (13)_12
+    assert r"\(\el\) & \(\el\) & \(10\) & \(11\) & \(12\) & \(13\) & \(14\) & \(15\) & \(16\) & \(17\) & \(18\) & \(19\) & \(1\dek\) \\" in rendered
+    assert r"\(6\) & \(6\) & \(7\) & \(8\) & \(9\) & \(\dek\) & \(\el\) & \(10\)" in rendered
+
+    disk_path = GENERATED_DIR / "addition_table_base12.tex"
+    assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
+    assert disk_path.read_text(encoding="utf-8") == rendered
+
+
+def test_multiplication_table_content_and_sync() -> None:
+    rendered = render_multiplication_table()
+    # ↋ * ↋ = (↊1)_12, 6 * 6 = (30)_12, 5 * ↋ = (47)_12
+    assert r"\(\el\) & \(0\) & \(\el\) & \(1\dek\) & \(29\) & \(38\) & \(47\) & \(56\) & \(65\) & \(74\) & \(83\) & \(92\) & \(\dek1\) \\" in rendered
+    assert r"\(6\) & \(0\) & \(6\) & \(10\) & \(16\) & \(20\) & \(26\) & \(30\)" in rendered
+
+    disk_path = GENERATED_DIR / "multiplication_table_base12.tex"
     assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
     assert disk_path.read_text(encoding="utf-8") == rendered
