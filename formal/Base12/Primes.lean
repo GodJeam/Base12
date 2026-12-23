@@ -18,6 +18,7 @@ namespace Base12
 /-- Every prime `p > 3` satisfies `p % 12 ∈ {1, 5, 7, 11}`. -/
 theorem prime_mod_radix_mem {p : ℕ} (hp : Nat.Prime p) (h3 : 3 < p) :
     p % radix = 1 ∨ p % radix = 5 ∨ p % radix = 7 ∨ p % radix = 11 := by
+  dsimp only [radix]
   have h2 : p % 2 ≠ 0 := fun h => by
     rcases hp.eq_one_or_self_of_dvd 2 (Nat.dvd_iff_mod_eq_zero.mpr h) with h' | h' <;> omega
   have h3' : p % 3 ≠ 0 := fun h => by
@@ -36,12 +37,14 @@ theorem twin_prime_mod_radix {p : ℕ} (hp : Nat.Prime p) (hp2 : Nat.Prime (p + 
     (h3 : 3 < p) : p % radix = 5 ∨ p % radix = 11 := by
   have h1 := prime_mod_radix_mem hp h3
   have h2 := prime_mod_radix_mem hp2 (by omega)
+  dsimp only [radix] at h1 h2 ⊢
   omega
 
 /-- For every twin prime pair `(p, p + 2)` with `p > 3`, `6` divides `p + 1`. -/
 theorem six_dvd_twin_prime_mid {p : ℕ} (hp : Nat.Prime p) (hp2 : Nat.Prime (p + 2))
     (h3 : 3 < p) : 6 ∣ p + 1 := by
   have h := twin_prime_mod_radix hp hp2 h3
+  dsimp only [radix] at h
   exact Nat.dvd_iff_mod_eq_zero.mpr (by omega)
 
 /-! ## Quadratic, Cubic, and Fourth-Power Residues Modulo 12 -/
@@ -97,7 +100,7 @@ theorem twenty_four_dvd_prime_sq_sub_one {p : ℕ} (hp : Nat.Prime p) (h3 : 3 < 
       p % 24 = 13 ∨ p % 24 = 17 ∨ p % 24 = 19 ∨ p % 24 = 23 := by omega
   have hsq : p ^ 2 % 24 = 1 := by
     rw [Nat.pow_mod]
-    rcases h24 with h | h | h | h | h | h | h | h <;> (conv_lhs => rw [h]) <;> decide
+    rcases h24 with h | h | h | h | h | h | h | h <;> rw [h]
   have h1 : 1 ≤ p ^ 2 := Nat.one_le_pow 2 p (by omega)
   exact Nat.dvd_iff_mod_eq_zero.mpr (by omega)
 
