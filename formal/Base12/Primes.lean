@@ -50,9 +50,9 @@ theorem six_dvd_twin_prime_mid {p : ℕ} (hp : Nat.Prime p) (hp2 : Nat.Prime (p 
 theorem sq_mod_radix_mem (n : ℕ) :
     n ^ 2 % radix = 0 ∨ n ^ 2 % radix = 1 ∨
     n ^ 2 % radix = 4 ∨ n ^ 2 % radix = 9 := by
+  have hr : n % radix < 12 := Nat.mod_lt n (by decide)
   rw [Nat.pow_mod]
-  generalize hr_eq : n % radix = r
-  have hr : r < 12 := hr_eq ▸ Nat.mod_lt n (by decide)
+  generalize n % radix = r at hr ⊢
   interval_cases r <;> decide
 
 /-- The least significant base-12 digit of every square is `0`, `1`, `4`, or `9`. -/
@@ -70,11 +70,10 @@ theorem int_sq_emod_radix_mem (z : ℤ) :
     cases z with
     | ofNat _ => rfl
     | negSucc n =>
-      rw [Int.negSucc_eq]
-      change (-((n : ℤ) + 1)) ^ 2 = (((n + 1 : ℕ) ^ 2 : ℕ) : ℤ)
-      rw [Int.natCast_pow]
-      have hcast : ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by omega
-      rw [hcast]
+      have h1 : (Int.negSucc n).natAbs = n + 1 := rfl
+      rw [h1, Int.negSucc_eq, Int.natCast_pow]
+      have h2 : ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by omega
+      rw [h2]
       ring
   rw [hsq]
   have hn := sq_mod_radix_mem z.natAbs
@@ -85,7 +84,7 @@ theorem prime_sq_mod_radix {p : ℕ} (hp : Nat.Prime p) (h3 : 3 < p) :
     p ^ 2 % radix = 1 := by
   have h := prime_mod_radix_mem hp h3
   rw [Nat.pow_mod]
-  rcases h with h | h | h | h <;> (rw [h]; decide)
+  rcases h with h | h | h | h <;> (conv_lhs => rw [h]) <;> decide
 
 /-- For every prime `p > 3`, `24` divides `p ^ 2 - 1`. -/
 theorem twenty_four_dvd_prime_sq_sub_one {p : ℕ} (hp : Nat.Prime p) (h3 : 3 < p) :
@@ -98,7 +97,7 @@ theorem twenty_four_dvd_prime_sq_sub_one {p : ℕ} (hp : Nat.Prime p) (h3 : 3 < 
       p % 24 = 13 ∨ p % 24 = 17 ∨ p % 24 = 19 ∨ p % 24 = 23 := by omega
   have hsq : p ^ 2 % 24 = 1 := by
     rw [Nat.pow_mod]
-    rcases h24 with h | h | h | h | h | h | h | h <;> (rw [h]; decide)
+    rcases h24 with h | h | h | h | h | h | h | h <;> (conv_lhs => rw [h]) <;> decide
   have h1 : 1 ≤ p ^ 2 := Nat.one_le_pow 2 p (by omega)
   exact Nat.dvd_iff_mod_eq_zero.mpr (by omega)
 
@@ -107,17 +106,17 @@ theorem cube_mod_radix_mem (n : ℕ) :
     n ^ 3 % radix = 0 ∨ n ^ 3 % radix = 1 ∨ n ^ 3 % radix = 3 ∨
     n ^ 3 % radix = 4 ∨ n ^ 3 % radix = 5 ∨ n ^ 3 % radix = 7 ∨
     n ^ 3 % radix = 8 ∨ n ^ 3 % radix = 9 ∨ n ^ 3 % radix = 11 := by
+  have hr : n % radix < 12 := Nat.mod_lt n (by decide)
   rw [Nat.pow_mod]
-  generalize hr_eq : n % radix = r
-  have hr : r < 12 := hr_eq ▸ Nat.mod_lt n (by decide)
+  generalize n % radix = r at hr ⊢
   interval_cases r <;> decide
 
 /-- For every natural number `n`, `n ^ 4 ≡ n ^ 2 [MOD 12]`. -/
 theorem pow_four_modEq_sq_radix (n : ℕ) : n ^ 4 ≡ n ^ 2 [MOD radix] := by
   unfold Nat.ModEq
+  have hr : n % radix < 12 := Nat.mod_lt n (by decide)
   rw [Nat.pow_mod n 4, Nat.pow_mod n 2]
-  generalize hr_eq : n % radix = r
-  have hr : r < 12 := hr_eq ▸ Nat.mod_lt n (by decide)
+  generalize n % radix = r at hr ⊢
   interval_cases r <;> decide
 
 /-! ## Base-Invariant Arithmetic Foundations -/
