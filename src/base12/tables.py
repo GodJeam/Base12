@@ -5,10 +5,18 @@ Run with ``python -m base12.tables`` to regenerate all derived LaTeX tables.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from pathlib import Path
 
-from base12.core import RADIX, format_latex_int, to_digits_lsf
+from base12.core import RADIX, format_latex_int, format_latex_rational, to_digits_lsf
 from base12.primes import first_n_primes
+from base12.rationals import (
+    format_factorization_latex,
+    is_terminating_base10,
+    is_terminating_base12,
+    period_length_base12,
+    preperiod_length_base12,
+)
 
 GENERATED_DIR = Path(__file__).resolve().parents[2] / "tex" / "generated"
 
@@ -185,6 +193,39 @@ def render_primes_base12_table(count: int = 24) -> str:
     return "\n".join(lines)
 
 
+def render_unit_fractions_table(max_den: int = 24) -> str:
+    """Render unit fractions ``1/n`` for ``2 <= n <= max_den`` in base 12 vs. base 10."""
+    if max_den < 2:
+        raise ValueError(f"Expected max_den >= 2, got {max_den}.")
+    lines = [
+        _HEADER,
+        r"\begin{tabular}{@{}rllccc@{}}",
+        r"  \toprule",
+        r"  \(n\) & Factorization & Base-12 expansion of \(1/n\) & \(k\) & \(p\) & Term.\ (12 / 10) \\",
+        r"  \midrule",
+    ]
+    for n in range(2, max_den + 1):
+        q = Fraction(1, n)
+        fac = format_factorization_latex(n)
+        exp_tex = format_latex_rational(q)
+        k = preperiod_length_base12(n)
+        p = period_length_base12(n)
+        t12 = "yes" if is_terminating_base12(q) else "no"
+        t10 = "yes" if is_terminating_base10(q) else "no"
+        lines.append(
+            f"  \\({n}\\) & \\({fac}\\) & \\({exp_tex}\\)"
+            f" & \\({k}\\) & \\({p}\\) & {t12} / {t10} \\\\"
+        )
+    lines.extend(
+        [
+            r"  \bottomrule",
+            r"\end{tabular}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def generate_all(output_dir: Path = GENERATED_DIR) -> dict[str, Path]:
     """Write all generated LaTeX tables into ``output_dir``."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -194,6 +235,7 @@ def generate_all(output_dir: Path = GENERATED_DIR) -> dict[str, Path]:
         "powers_of_12_mod.tex": render_powers_of_12_mod_table(),
         "power_residues_mod12.tex": render_power_residues_mod12_table(),
         "primes_base12.tex": render_primes_base12_table(24),
+        "unit_fractions_base12.tex": render_unit_fractions_table(24),
     }
     written: dict[str, Path] = {}
     for filename, content in artifacts.items():

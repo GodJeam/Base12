@@ -33,6 +33,16 @@ from base12.primes import (
     power_residues_mod12,
     primes_up_to,
 )
+from base12.rationals import (
+    factor_2_3_part,
+    format_factorization_latex,
+    is_terminating_base10,
+    is_terminating_base12,
+    multiplicative_order,
+    period_length_base12,
+    preperiod_length_base12,
+    prime_factorization,
+)
 
 __all__ = [
     "ASCII_ALPHABET",
@@ -47,7 +57,9 @@ __all__ = [
     "eval_digits_at",
     "expand_rational",
     "extended_gcd",
+    "factor_2_3_part",
     "first_n_primes",
+    "format_factorization_latex",
     "format_int",
     "format_latex_int",
     "format_latex_rational",
@@ -55,9 +67,15 @@ __all__ = [
     "from_digits_msf",
     "is_palindrome_base12",
     "is_prime",
+    "is_terminating_base10",
+    "is_terminating_base12",
     "last_k_digits_value",
+    "multiplicative_order",
     "parse_int",
+    "period_length_base12",
     "power_residues_mod12",
+    "preperiod_length_base12",
+    "prime_factorization",
     "primes_up_to",
     "rational_from_expansion",
     "to_digits_lsf",

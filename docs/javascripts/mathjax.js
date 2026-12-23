@@ -14,6 +14,7 @@ window.MathJax = {
       N: "\\mathbb{N}",
       Z: "\\mathbb{Z}",
       Q: "\\mathbb{Q}",
+      R: "\\mathbb{R}",
       val: "\\operatorname{val}",
       ord: "\\operatorname{ord}"
     }

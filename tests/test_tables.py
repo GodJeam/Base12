@@ -7,6 +7,7 @@ from base12.tables import (
     render_powers_of_12_mod_table,
     render_powers_of_12_table,
     render_primes_base12_table,
+    render_unit_fractions_table,
 )
 
 
@@ -60,5 +61,16 @@ def test_primes_base12_table_content_and_sync() -> None:
     assert r"\(\bTen{89}\) & \(\bTwelve{75}\) & \(5\) & \(\bTwelve{4701}\)" in rendered
 
     disk_path = GENERATED_DIR / "primes_base12.tex"
+    assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
+    assert disk_path.read_text(encoding="utf-8") == rendered
+
+
+def test_unit_fractions_table_content_and_sync() -> None:
+    rendered = render_unit_fractions_table(24)
+    assert r"  \(3\) & \(3\) & \(\bTwelve{0\radixsep 4}\) & \(1\) & \(0\) & yes / no \\" in rendered
+    assert r"  \(11\) & \(11\) & \(\bTwelve{0\radixsep\overline{1}}\) & \(0\) & \(1\) & no / no \\" in rendered
+    assert r"  \(13\) & \(13\) & \(\bTwelve{0\radixsep\overline{0\el}}\) & \(0\) & \(2\) & no / no \\" in rendered
+
+    disk_path = GENERATED_DIR / "unit_fractions_base12.tex"
     assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
     assert disk_path.read_text(encoding="utf-8") == rendered

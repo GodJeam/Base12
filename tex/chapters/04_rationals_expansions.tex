@@ -1,0 +1,224 @@
+\chapter{Rational Numbers and Duodecimal Expansions}
+\label{ch:rationals}
+
+While rational numbers themselves are base-invariant elements of \(\Q\), their
+positional expansions depend fundamentally on the prime factors of the radix.
+Because \(12 = 2^2 \cdot 3\) captures the two smallest primes, base~12 renders
+all halves, thirds, quarters, sixths, eighths, ninths, and twelfths as finite
+expansions, whereas fractions involving the prime \(5\) become periodic.
+
+\section{Terminating Duodecimal Expansions}
+
+\begin{definition}[Terminating Base-12 Expansion]
+\label{def:terminating12}
+A rational number \(q \in \Q\) with reduced denominator \(d = \mathrm{den}(q) \ge 1\)
+is said to have a \emph{terminating base-12 expansion} if there exists
+\(k \in \N\) such that \(d \mid 12^k\).
+\leanref{Base12.IsTerminating}
+\end{definition}
+
+\begin{proposition}[Equivalent Fraction Form]
+\label{prop:terminating_frac}
+A rational number \(q \in \Q\) has a terminating base-12 expansion if and only
+if there exist \(m \in \Z\) and \(k \in \N\) such that \(q = m / 12^k\).
+\leanref{Base12.isTerminating\_iff\_exists\_int\_div\_pow}
+\end{proposition}
+
+\begin{proof}
+If \(d = \mathrm{den}(q)\) divides \(12^k\), write \(12^k = d \cdot c\); then
+\(q = \mathrm{num}(q)/d = (\mathrm{num}(q) \cdot c) / 12^k\). Conversely, if
+\(q = m / 12^k\), reducing \(m / 12^k\) to lowest terms yields a denominator
+\(d\) dividing \(12^k\).
+\end{proof}
+
+\begin{theorem}[Characterization of Terminating Base-12 Expansions]
+\label{thm:terminating_char}
+For every rational number \(q \in \Q\) with reduced denominator \(d = \mathrm{den}(q)\),
+the following statements are equivalent:
+\begin{enumerate}
+  \item \(q\) has a terminating base-12 expansion (\(\exists k \in \N,\; d \mid 12^k\)).
+  \item Every prime divisor \(p\) of \(d\) satisfies \(p \in \{2, 3\}\).
+  \item There exist \(a, b \in \N\) such that \(d = 2^a \cdot 3^b\).
+\end{enumerate}
+\leanref{Base12.dvd\_radix\_pow\_iff\_prime\_factors, Base12.dvd\_radix\_pow\_iff\_exists\_two\_three\_pow, Base12.isTerminating\_iff\_prime\_factors, Base12.isTerminating\_iff\_exists\_two\_three\_pow}
+\end{theorem}
+
+\begin{proof}
+\((1) \Rightarrow (2)\): If \(p\) is prime and \(p \mid d \mid 12^k\), Euclid's
+lemma gives \(p \mid 12 = 2^2 \cdot 3\), whence \(p = 2\) or \(p = 3\).
+
+\((2) \Rightarrow (1)\): By strong induction on \(d \ge 1\), the base case
+\(d = 1\) satisfies \(1 \mid 12^0\). If \(d > 1\), its least prime factor \(p\)
+lies in \(\{2, 3\}\), so \(p \mid 12\); by the induction hypothesis,
+\(d / p \mid 12^k\) for some \(k\), giving \(d = p(d/p) \mid 12^{k+1}\).
+
+\((1) \Leftrightarrow (3)\): By the same strong induction on \(d\), peeling off
+the least prime factor \(p \in \{2, 3\}\) writes \(d = 2^a \cdot 3^b\).
+Conversely, \(2^a \cdot 3^b\) divides \(12^{\max(a, b)} = 2^{2\max(a,b)} \cdot 3^{\max(a,b)}\).
+\end{proof}
+
+\begin{proposition}[Exact Length of a Terminating Expansion]
+\label{prop:terminating_len}
+For all \(a, b, k \in \N\),
+\[
+  2^a \cdot 3^b \mid 12^k \iff a \le 2k \quad \text{and} \quad b \le k.
+\]
+Consequently, a reduced fraction with denominator \(d = 2^a \cdot 3^b\) has
+minimal terminating base-12 fractional length
+\(k_{\min} = \max\bigl(\lceil a/2 \rceil, b\bigr)\).
+\leanref{Base12.two\_three\_pow\_dvd\_radix\_pow\_iff}
+\end{proposition}
+
+\begin{proof}
+Write \(12^k = 2^{2k} \cdot 3^k\). Because \(\gcd(2^a, 3^k) = \gcd(3^b, 2^{2k}) = 1\),
+divisibility \(2^a \cdot 3^b \mid 2^{2k} \cdot 3^k\) holds if and only if
+\(2^a \mid 2^{2k}\) and \(3^b \mid 3^k\), which is equivalent to \(a \le 2k\)
+and \(b \le k\).
+\end{proof}
+
+\begin{example}
+Applying \cref{prop:terminating_len} to small denominators:
+\begin{align*}
+  \frac{1}{2} &= \bTwelve{0\radixsep 6}, &
+  \frac{1}{3} &= \bTwelve{0\radixsep 4}, &
+  \frac{1}{4} &= \bTwelve{0\radixsep 3}, &
+  \frac{1}{6} &= \bTwelve{0\radixsep 2}, \\
+  \frac{1}{8} &= \bTwelve{0\radixsep 16}, &
+  \frac{1}{9} &= \bTwelve{0\radixsep 14}, &
+  \frac{1}{12} &= \bTwelve{0\radixsep 1}.
+\end{align*}
+Notice that \(8 = 2^3\) gives \(k_{\min} = \max(\lceil 3/2 \rceil, 0) = 2\)
+digits in base~12 (versus \(3\) in base~10), while \(3, 6, 9, 12\) terminate in
+base~12 but repeat indefinitely in base~10.
+\end{example}
+
+\section{Periodic Expansions, Multiplicative Order, and Generating Fractions}
+
+When the reduced denominator \(d\) has a prime factor \(p \ge 5\), write
+uniquely \(d = 2^a \cdot 3^b \cdot d'\) with \(\gcd(d', 12) = 1\) and \(d' > 1\).
+The \(2^a \cdot 3^b\) factor governs the preperiod length
+\(k = \max(\lceil a/2 \rceil, b)\), while the coprime part \(d'\) governs the
+repeating period.
+
+\begin{theorem}[Periodicity and Multiplicative Order of 12]
+\label{thm:period_order}
+Let \(d \in \N\) with \(d > 0\).
+\begin{enumerate}
+  \item If \(\gcd(d, 12) = 1\), there exists \(p > 0\) such that
+        \(d \mid (12^p - 1)\); specifically, Euler's theorem gives
+        \(d \mid (12^{\varphi(d)} - 1)\).
+  \item For every \(p \in \N\),
+        \[
+          d \mid (12^p - 1) \iff \ord_d(12) \mid p,
+        \]
+        where \(\ord_d(12)\) denotes the multiplicative order of \(12\) in
+        \(\Z/d\Z\). In particular, when \(\gcd(d, 12) = 1\) and \(d > 1\), the
+        minimal repeating period length of any reduced fraction \(m/d\) is
+        \(\ord_d(12)\).
+\end{enumerate}
+\leanref{Base12.exists\_pow\_sub\_one\_dvd\_of\_coprime, Base12.dvd\_radix\_pow\_sub\_one\_iff\_orderOf}
+\end{theorem}
+
+\begin{proof}
+For~(1), since \(\gcd(12, d) = 1\), Euler's theorem yields
+\(12^{\varphi(d)} \equiv 1 \pmod{d}\) with \(\varphi(d) > 0\), hence
+\(d \mid (12^{\varphi(d)} - 1)\). For~(2), since \(12^p \ge 1\), the condition
+\(d \mid (12^p - 1)\) is equivalent to \(12^p \equiv 1 \pmod{d}\), that is,
+\(12^p = 1\) in \(\Z/d\Z\), which holds if and only if \(\ord_d(12) \mid p\).
+\end{proof}
+
+\begin{proposition}[Representation of \(12^p - 1\)]
+\label{prop:rep_el}
+For every \(p \in \N\),
+\[
+  12^p - 1 = \val_{12}\bigl(\underbrace{11, 11, \dots, 11}_{p}\bigr),
+\]
+so in written base-12 notation \(12^p - 1 = \bTwelve{\underbrace{\el\el\dots\el}_{p}}\)
+for \(p \ge 1\).
+\leanref{Base12.radix\_pow\_sub\_one\_eq\_ofDigits\_replicate\_el}
+\end{proposition}
+
+\begin{proof}
+By induction on \(p\). For \(p = 0\), \(12^0 - 1 = 0 = \val_{12}(())\). For the
+step \(p \to p + 1\),
+\[
+  \val_{12}\bigl(11 \mathbin{::} (11, \dots, 11)\bigr)
+  = 11 + 12(12^p - 1) = 12^{p+1} - 1. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Generating Fraction Formula in Base 12]
+\label{thm:generating_fraction}
+Let \(I, N, R, k, p \in \N\) with \(p > 0\).
+\begin{enumerate}
+  \item In \(\R\), the infinite repeating base-12 block \(R\) of length \(p\)
+        starting after \(k\) non-repeating fractional digits converges to
+        \[
+          \sum_{j=0}^{\infty} \frac{R}{12^{k + (j+1)p}}
+          = \frac{R}{12^k (12^p - 1)}.
+        \]
+  \item In \(\Q\), combining integer part \(I\), \(k\)-digit preperiod \(N\),
+        and \(p\)-digit period \(R\) yields the exact generating fraction
+        \[
+          I + \frac{N}{12^k} + \frac{R}{12^k (12^p - 1)}
+          = I + \frac{N(12^p - 1) + R}{12^k (12^p - 1)}.
+        \]
+\end{enumerate}
+\leanref{Base12.hasSum\_repeating\_block, Base12.generating\_fraction\_eq}
+\end{theorem}
+
+\begin{proof}
+For~(1), factor out \(R / 12^{k + p}\) and apply the geometric series sum with
+ratio \(r = 12^{-p} \in (0, 1)\):
+\[
+  \sum_{j=0}^{\infty} \frac{R}{12^{k + (j+1)p}}
+  = \frac{R}{12^{k+p}} \cdot \frac{1}{1 - 12^{-p}}
+  = \frac{R}{12^k (12^p - 1)}.
+\]
+Part~(2) follows directly by bringing the two fractional terms over the common
+denominator \(12^k (12^p - 1)\).
+\end{proof}
+
+\begin{remark}
+By \cref{prop:rep_el}, the denominator \(12^k (12^p - 1)\) written in base~12
+consists of \(p\) copies of \(\el\) followed by \(k\) zeros:
+\(\bTwelve{\underbrace{\el\dots\el}_{p}\underbrace{0\dots 0}_{k}}\). This is
+the exact duodecimal counterpart of the classical base-10 rule using \(9\)'s
+and \(0\)'s.
+\end{remark}
+
+\begin{example}
+We illustrate both directions of \cref{thm:generating_fraction}:
+\begin{itemize}
+  \item \(\frac{1}{5} = \bTwelve{0\radixsep\overline{2497}}\) has period
+        \(\ord_5(12) = 4\), \(\frac{1}{7} = \bTwelve{0\radixsep\overline{186\dek 35}}\)
+        has period \(\ord_7(12) = 6\), \(\frac{1}{11} = \bTwelve{0\radixsep\overline{1}}\)
+        has period \(\ord_{11}(12) = 1\), and
+        \(\frac{1}{13} = \bTwelve{0\radixsep\overline{0\el}}\) has period
+        \(\ord_{13}(12) = 2\).
+  \item For \(\frac{1}{10} = \frac{1}{2 \cdot 5}\), we have \(a = 1, b = 0, d' = 5\),
+        hence preperiod \(k = 1\) and period \(p = \ord_5(12) = 4\):
+        \(\frac{1}{10} = \bTwelve{0\radixsep 1\overline{2497}}\).
+  \item Conversely, the mixed periodic expansion \(\bTwelve{0\radixsep 1\overline{4}}\)
+        has \(I = 0\), \(N = 1\) (\(k = 1\)), and \(R = 4\) (\(p = 1\)), so its
+        generating fraction is
+        \[
+          \frac{1 \cdot (12^1 - 1) + 4}{12^1 (12^1 - 1)}
+          = \frac{15}{132} = \frac{5}{44}.
+        \]
+\end{itemize}
+\end{example}
+
+\section{Unit Fractions: Base 12 Versus Base 10}
+
+\Cref{tab:unit_fractions} (generated automatically by \texttt{python -m base12.tables})
+compares the unit fractions \(1/n\) for \(2 \le n \le 24\). Within this range,
+\(10\) denominators terminate in base~12 (\(2, 3, 4, 6, 8, 9, 12, 16, 18, 24\))
+compared with \(7\) in base~10 (\(2, 4, 5, 8, 10, 16, 20\)).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Base-12 expansions of unit fractions \(1/n\) for \(2 \le n \le 24\), with preperiod \(k\), period \(p\), and termination comparison between base~12 and base~10.}
+  \label{tab:unit_fractions}
+  \input{generated/unit_fractions_base12}
+\end{table}
