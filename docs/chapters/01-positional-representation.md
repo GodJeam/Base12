@@ -15,7 +15,7 @@ Reference summary for Chapter 1 of the [Treatise PDF](../pdf/base12.pdf).
 
 | Result | Summary | Lean 4 Declaration | Status |
 | :--- | :--- | :--- | :--- |
-| **Concatenation** | $\val_{12}(L_1 \mathbin{+\!+} L_2) = \val_{12}(L_1) + 12^{|L_1|}\val_{12}(L_2)$ | `Base12.ofDigits_append` | Formalized |
+| **Concatenation** | $\val_{12}(L_1 \mathbin{+\!+} L_2) = \val_{12}(L_1) + 12^{\lvert L_1 \rvert}\val_{12}(L_2)$ | `Base12.ofDigits_append` | Formalized |
 | **Zero-prefix shift** | Prepending $k$ zeros multiplies $\val_{12}(L)$ by $12^k$ | `Base12.ofDigits_replicate_zero_append` | Formalized |
 | **Multiply by $12$** | $\mathrm{digits}_{12}(12n) = 0 \mathbin{::} \mathrm{digits}_{12}(n)$ for $n > 0$ | `Base12.digits_radix_mul` | Formalized |
 | **Multiply by $12^k$** | $\mathrm{digits}_{12}(12^k n) = 0^k \mathbin{+\!+} \mathrm{digits}_{12}(n)$ for $n > 0$ | `Base12.digits_radix_pow_mul` | Formalized |
@@ -27,10 +27,10 @@ Reference summary for Chapter 1 of the [Treatise PDF](../pdf/base12.pdf).
 
 | Result | Summary | Lean 4 Declaration | Status |
 | :--- | :--- | :--- | :--- |
-| **Upper bound** | $n < 12^{|\mathrm{digits}_{12}(n)|}$ for all $n \in \N$ | `Base12.lt_radix_pow_digits_length` | Formalized |
-| **Lower bound** | $12^{|\mathrm{digits}_{12}(n)| - 1} \le n$ for $n \neq 0$ | `Base12.radix_pow_digits_length_sub_one_le` | Formalized |
-| **Logarithm formula** | $|\mathrm{digits}_{12}(n)| = \lfloor \log_{12} n \rfloor + 1$ for $n \neq 0$ | `Base12.digits_length_eq_log_succ` | Formalized |
-| **Length thresholds** | $|\mathrm{digits}_{12}(n)| \le k \iff n < 12^k$ and $k < |\mathrm{digits}_{12}(n)| \iff 12^k \le n$ | `Base12.digits_length_le_iff`, `Base12.lt_digits_length_iff` | Formalized |
+| **Upper bound** | $n < 12^{\lvert \mathrm{digits}_{12}(n) \rvert}$ for all $n \in \N$ | `Base12.lt_radix_pow_digits_length` | Formalized |
+| **Lower bound** | $12^{\lvert \mathrm{digits}_{12}(n) \rvert - 1} \le n$ for $n \neq 0$ | `Base12.radix_pow_digits_length_sub_one_le` | Formalized |
+| **Logarithm formula** | $\lvert \mathrm{digits}_{12}(n) \rvert = \lfloor \log_{12} n \rfloor + 1$ for $n \neq 0$ | `Base12.digits_length_eq_log_succ` | Formalized |
+| **Length thresholds** | $\lvert \mathrm{digits}_{12}(n) \rvert \le k \iff n < 12^k$ and $k < \lvert \mathrm{digits}_{12}(n) \rvert \iff 12^k \le n$ | `Base12.digits_length_le_iff`, `Base12.lt_digits_length_iff` | Formalized |
 
 ## Examples
 
