@@ -1,0 +1,29 @@
+"""Tests verifying generated LaTeX tables in ``tex/generated/``."""
+
+from base12.tables import (
+    GENERATED_DIR,
+    render_numerals_table,
+    render_powers_of_12_table,
+)
+
+
+def test_numerals_table_content_and_sync() -> None:
+    rendered = render_numerals_table(24)
+    assert r"\(\bTen{10}\) & \((10)\) & \(\bTwelve{\dek}\)" in rendered
+    assert r"\(\bTen{11}\) & \((11)\) & \(\bTwelve{\el}\)" in rendered
+    assert r"\(\bTen{23}\) & \((11, 1)\) & \(\bTwelve{1\el}\)" in rendered
+
+    disk_path = GENERATED_DIR / "numerals_0_to_23.tex"
+    assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
+    assert disk_path.read_text(encoding="utf-8") == rendered
+
+
+def test_powers_of_12_table_content_and_sync() -> None:
+    rendered = render_powers_of_12_table(6)
+    assert r"\(0\) & \(\bTen{1}\) & \(\bTwelve{1}\) & \(1\)" in rendered
+    assert r"\(2\) & \(\bTen{144}\) & \(\bTwelve{100}\) & \(3\)" in rendered
+    assert r"\(6\) & \(\bTen{2985984}\) & \(\bTwelve{1000000}\) & \(7\)" in rendered
+
+    disk_path = GENERATED_DIR / "powers_of_12.tex"
+    assert disk_path.exists(), "Run `python -m base12.tables` to generate missing tables."
+    assert disk_path.read_text(encoding="utf-8") == rendered

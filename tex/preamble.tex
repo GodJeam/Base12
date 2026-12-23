@@ -6,6 +6,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage[tableposition=top]{caption}
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage{xcolor}
@@ -15,7 +16,7 @@
   citecolor=blue!55!black,
   urlcolor=blue!55!black
 ]{hyperref}
-\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage[capitalise,nameinlink,noabbrev]{cleveref}
 
 % ------------------------------------------------------------------------------
 % Base-12 Notational Macros (see CONVENTIONS.md)
@@ -41,7 +42,7 @@
 
 % Reference tag linking a theorem to its Lean 4 formalization
 \newcommand{\leanref}[1]{%
-  \par\smallskip\noindent{\normalfont\footnotesize\color{black!60}\textbf{Lean 4:}\,\texttt{#1}}%
+  \par\smallskip\noindent{\normalfont\footnotesize\color{black!60}\raggedright\textbf{Lean 4:}\,\texttt{#1}\par}%
 }
 
 % ------------------------------------------------------------------------------
@@ -60,3 +61,11 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem*{remark*}{Remark}
+
+% Fix cleveref counter aliasing for shared theorem environments in TeX Live 2025+
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
+\AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}
+\AddToHook{env/example/begin}{\crefalias{theorem}{example}}
+\AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}

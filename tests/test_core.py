@@ -118,3 +118,37 @@ def test_invalid_inputs_raise() -> None:
         from_digits_msf((12,))
     with pytest.raises(ValueError):
         parse_int("")
+
+
+def test_positional_shifts_and_concatenation() -> None:
+    for n in range(1, 300):
+        digits = to_digits_lsf(n)
+        for k in range(0, 4):
+            shifted = (0,) * k + digits
+            assert to_digits_lsf((12**k) * n) == shifted
+            assert from_digits_lsf(shifted) == (12**k) * n
+
+    for a in range(0, 60):
+        for b in range(0, 60):
+            l1 = to_digits_lsf(a)
+            l2 = to_digits_lsf(b)
+            assert from_digits_lsf(l1 + l2) == a + (12 ** len(l1)) * b
+
+
+def test_euclidean_decomposition_mod_and_div_radix_pow() -> None:
+    for n in range(0, 600):
+        digits = to_digits_lsf(n)
+        assert (digits[0] if digits else 0) == n % 12
+        for k in range(0, 5):
+            assert n % (12**k) == from_digits_lsf(digits[:k])
+            assert n // (12**k) == from_digits_lsf(digits[k:])
+
+
+def test_digit_length_bounds() -> None:
+    assert len(to_digits_lsf(0)) == 0
+    for n in range(1, 2000):
+        k = len(to_digits_lsf(n))
+        assert 12 ** (k - 1) <= n < 12**k
+        for m in range(0, 5):
+            assert (k <= m) == (n < 12**m)
+            assert (m < k) == (12**m <= n)

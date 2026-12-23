@@ -1,4 +1,5 @@
 import Base12.Basic
+import Base12.Positional
 
 /-!
 # Base12 Formal Library

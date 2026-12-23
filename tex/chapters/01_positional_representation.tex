@@ -29,17 +29,19 @@ with the empty sequence \( () \) evaluating to \(0\). Writing
 \begin{theorem}[Existence of Base-12 Representation]
 \label{thm:existence}
 Every natural number \(n \in \N\) admits a finite sequence of base-12 digits
-\(L = \mathrm{digits}_{12}(n)\) such that \(\val_{12}(L) = n\).
-\leanref{Base12.ofDigits\_digits}
+\(L = \mathrm{digits}_{12}(n)\) such that \(\val_{12}(L) = n\) and every digit
+\(d \in L\) satisfies \(d < 12\).
+\leanref{Base12.digits\_lt\_radix, Base12.ofDigits\_digits}
 \end{theorem}
 
 \begin{proof}
 We proceed by strong induction on \(n\) via Euclidean division by \(12\).
-If \(n = 0\), the empty sequence satisfies \(\val_{12}(()) = 0\). If \(n > 0\),
-write \(n = 12q + r\) with \(0 \le r < 12\) and \(q < n\). By the induction
-hypothesis, \(q = \val_{12}(L')\) for some digit sequence \(L'\), whence
-\(L = r \mathbin{::} L'\) satisfies
-\(\val_{12}(L) = r + 12\,\val_{12}(L') = 12q + r = n\).
+If \(n = 0\), the empty sequence satisfies \(\val_{12}(()) = 0\) and vacuously
+has all digits strictly less than \(12\). If \(n > 0\), write \(n = 12q + r\)
+with \(0 \le r < 12\) and \(q < n\). By the induction hypothesis,
+\(q = \val_{12}(L')\) for some digit sequence \(L'\) with all entries in
+\(D_{12}\), whence \(L = r \mathbin{::} L'\) has all entries in \(D_{12}\) and
+satisfies \(\val_{12}(L) = r + 12\,\val_{12}(L') = 12q + r = n\).
 \end{proof}
 
 \begin{theorem}[Uniqueness of Canonical Base-12 Representation]
@@ -72,3 +74,154 @@ Consider the natural numbers \(\bTen{149}\) and \(\bTen{275}\):
         (MSF) is \(\bTwelve{1\dek\el}\).
 \end{itemize}
 \end{example}
+
+\section{Positional Shifts and Euclidean Decomposition}
+
+Denote concatenation of two LSF digit sequences by \(L_1 \mathbin{+\!+} L_2\),
+the length of a sequence \(L\) by \(|L|\), and the sequence of \(k\) zeros by
+\(0^k\).
+
+\begin{proposition}[Concatenation and Shift by \(12^k\)]
+\label{prop:shift}
+Let \(L_1, L_2, L\) be finite sequences of base-12 digits, let \(k \in \N\), and
+let \(n \in \N\) with \(n > 0\). Then:
+\begin{enumerate}
+  \item \(\val_{12}(L_1 \mathbin{+\!+} L_2) = \val_{12}(L_1) + 12^{|L_1|}\,\val_{12}(L_2)\).
+  \item \(\val_{12}(0^k \mathbin{+\!+} L) = 12^k\,\val_{12}(L)\).
+  \item \(\mathrm{digits}_{12}(12^k n) = 0^k \mathbin{+\!+} \mathrm{digits}_{12}(n)\);
+        in particular, \(\mathrm{digits}_{12}(12n) = 0 \mathbin{::} \mathrm{digits}_{12}(n)\).
+\end{enumerate}
+\leanref{Base12.ofDigits\_append, Base12.ofDigits\_replicate\_zero\_append, Base12.digits\_radix\_mul, Base12.digits\_radix\_pow\_mul}
+\end{proposition}
+
+\begin{proof}
+Part~(1) follows by structural induction on \(L_1\): if \(L_1 = ()\), both sides
+equal \(\val_{12}(L_2)\); if \(L_1 = d \mathbin{::} L_1'\), then
+\[
+  \val_{12}((d \mathbin{::} L_1') \mathbin{+\!+} L_2)
+  = d + 12\bigl(\val_{12}(L_1') + 12^{|L_1'|}\,\val_{12}(L_2)\bigr)
+  = \val_{12}(d \mathbin{::} L_1') + 12^{|L_1'|+1}\,\val_{12}(L_2).
+\]
+Part~(2) is the specialization of~(1) to \(L_1 = 0^k\), since
+\(\val_{12}(0^k) = 0\) and \(|0^k| = k\). For~(3), since \(n > 0\), the sequence
+\(0^k \mathbin{+\!+} \mathrm{digits}_{12}(n)\) is nonempty and inherits the
+nonzero last digit of \(\mathrm{digits}_{12}(n)\); its value is \(12^k n\) by~(2)
+and \cref{thm:existence}, so \cref{thm:uniqueness} yields
+\(\mathrm{digits}_{12}(12^k n) = 0^k \mathbin{+\!+} \mathrm{digits}_{12}(n)\).
+\end{proof}
+
+\begin{theorem}[Euclidean Decomposition Modulo \(12^k\)]
+\label{thm:truncation}
+Let \(n, k \in \N\), and let \(\mathrm{take}_k(L)\) and \(\mathrm{drop}_k(L)\)
+denote the prefix of the first \(k\) entries and the suffix obtained by removing
+the first \(k\) entries of an LSF sequence \(L = \mathrm{digits}_{12}(n)\). Then:
+\begin{enumerate}
+  \item \(n \bmod 12^k = \val_{12}\bigl(\mathrm{take}_k(\mathrm{digits}_{12}(n))\bigr)\).
+  \item \(\lfloor n / 12^k \rfloor = \val_{12}\bigl(\mathrm{drop}_k(\mathrm{digits}_{12}(n))\bigr)\).
+  \item In particular (for \(k = 1\)), the least significant base-12 digit of
+        \(n\) (taken to be \(0\) when \(n = 0\)) equals \(n \bmod 12\).
+\end{enumerate}
+\leanref{Base12.mod\_radix\_pow\_eq\_ofDigits\_take, Base12.div\_radix\_pow\_eq\_ofDigits\_drop, Base12.head!\_digits}
+\end{theorem}
+
+\begin{proof}
+Write \(L_1 = \mathrm{take}_k(L)\) and \(L_2 = \mathrm{drop}_k(L)\), so that
+\(L = L_1 \mathbin{+\!+} L_2\). If \(|L| \le k\), then \(L_1 = L\),
+\(L_2 = ()\), and \(n = \val_{12}(L) < 12^{|L|} \le 12^k\) (see
+\cref{thm:length}), giving \(n \bmod 12^k = n = \val_{12}(L_1)\) and
+\(\lfloor n / 12^k \rfloor = 0 = \val_{12}(())\). If \(|L| > k\), then
+\(|L_1| = k\), so \cref{prop:shift}(1) gives
+\(n = \val_{12}(L_1) + 12^k\,\val_{12}(L_2)\). Since every entry of \(L_1\) is
+at most \(11\), we have
+\(\val_{12}(L_1) \le \sum_{i=0}^{k-1} 11 \cdot 12^i = 12^k - 1 < 12^k\).
+By uniqueness of Euclidean division by \(12^k\), the remainder is
+\(\val_{12}(L_1)\) and the quotient is \(\val_{12}(L_2)\). Setting \(k = 1\)
+yields~(3).
+\end{proof}
+
+\begin{remark}
+\Cref{thm:truncation} is the structural bridge to base-12 divisibility criteria:
+since \(12 = 2^2 \cdot 3\) and \(12^2 = 144 = 2^4 \cdot 3^2\), divisibility of
+\(n\) by any divisor of \(12\) (namely \(2, 3, 4, 6, 12\)) depends only on its
+last base-12 digit, and divisibility by any divisor of \(144\) (notably
+\(8, 9, 16\)) depends only on its last two base-12 digits.
+\end{remark}
+
+\section{Digit Length Bounds}
+
+\begin{theorem}[Digit Length Characterization]
+\label{thm:length}
+Let \(n \in \N\) and write \(\ell(n) \coloneqq |\mathrm{digits}_{12}(n)|\). Then:
+\begin{enumerate}
+  \item \(n < 12^{\ell(n)}\).
+  \item For every \(k \in \N\), \(\ell(n) \le k \iff n < 12^k\) and
+        \(k < \ell(n) \iff 12^k \le n\).
+  \item If \(n \neq 0\), then \(12^{\ell(n) - 1} \le n < 12^{\ell(n)}\), and
+        equivalently \(\ell(n) = \lfloor \log_{12} n \rfloor + 1\).
+\end{enumerate}
+\leanref{Base12.lt\_radix\_pow\_digits\_length, Base12.digits\_length\_le\_iff, Base12.lt\_digits\_length\_iff, Base12.radix\_pow\_digits\_length\_sub\_one\_le, Base12.digits\_length\_eq\_log\_succ}
+\end{theorem}
+
+\begin{proof}
+For~(1), if \(L = (d_0, \dots, d_{m-1}) = \mathrm{digits}_{12}(n)\), every digit
+satisfies \(d_i \le 11\), so
+\(n = \sum_{i=0}^{m-1} d_i \cdot 12^i \le 11 \sum_{i=0}^{m-1} 12^i = 12^m - 1 < 12^m\).
+For~(2), if \(\ell(n) \le k\), then \(n < 12^{\ell(n)} \le 12^k\) by~(1).
+Conversely, if \(n < 12^k\), write \(n = 0\) (trivial since \(\ell(0) = 0 \le k\))
+or \(n > 0\); in the latter case the most significant digit \(d_{\ell(n)-1}\) is
+at least \(1\), giving \(12^{\ell(n)-1} \le n < 12^k\), hence
+\(\ell(n) - 1 < k\) and \(\ell(n) \le k\). Taking contrapositives yields
+\(k < \ell(n) \iff 12^k \le n\). Finally, for \(n \neq 0\), we have
+\(\ell(n) \ge 1\), so~(1) and~(2) with \(k = \ell(n) - 1\) give
+\(12^{\ell(n)-1} \le n < 12^{\ell(n)}\), which is the defining inequality of
+\(\lfloor \log_{12} n \rfloor = \ell(n) - 1\).
+\end{proof}
+
+\section{Base Conversion and Reference Tables}
+
+Converting between base~10 and base~12 directly implements the proofs of
+\cref{thm:existence} and \cref{def:eval12}:
+\begin{itemize}
+  \item \textbf{Base~10 to base~12 (repeated Euclidean division):} divide \(n\)
+        repeatedly by \(12\); the successive remainders form the LSF digit
+        sequence \((d_0, d_1, \dots, d_{k-1})\), read in reverse for the written
+        MSF numeral.
+  \item \textbf{Base~12 to base~10 (Horner's scheme):} given an MSF numeral
+        \(\bTwelve{d_{k-1}\dots d_1 d_0}\), evaluate
+        \((\cdots((d_{k-1} \cdot 12 + d_{k-2}) \cdot 12 + \cdots) \cdot 12) + d_0\).
+\end{itemize}
+
+\begin{example}
+Applying repeated Euclidean division to \(\bTen{275}\) produces
+\[
+  275 = 12 \cdot 22 + 11, \qquad 22 = 12 \cdot 1 + 10, \qquad 1 = 12 \cdot 0 + 1,
+\]
+yielding the LSF sequence \((11, 10, 1)\) and written numeral \(\bTwelve{1\dek\el}\).
+Conversely, Horner's evaluation recovers
+\((1 \cdot 12 + 10) \cdot 12 + 11 = 22 \cdot 12 + 11 = \bTen{275}\).
+\end{example}
+
+\Cref{tab:numerals} and \cref{tab:powers12} (generated automatically by
+\texttt{python -m base12.tables}) list the first twenty-four natural numbers and
+the powers \(12^k\) for \(0 \le k \le 6\).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Base-10, LSF sequence, and base-12 representations for \(0 \le n \le 23\).}
+  \label{tab:numerals}
+  \input{generated/numerals_0_to_23}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Powers of twelve \(12^k\) for \(0 \le k \le 6\).}
+  \label{tab:powers12}
+  \input{generated/powers_of_12}
+\end{table}
+
+\begin{remark}
+In historical English commercial nomenclature, the powers \(12^1\), \(12^2\),
+and \(12^3\) were called a \emph{dozen}, a \emph{gross}, and a \emph{great gross},
+respectively. Following \texttt{CONVENTIONS.md}, this treatise uses purely
+mathematical power notation throughout.
+\end{remark}
